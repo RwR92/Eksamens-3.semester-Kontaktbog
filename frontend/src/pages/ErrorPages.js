@@ -1,4 +1,4 @@
-import {setTitle} from "../router";
+import {setTitle} from "../router.js";
 
 function errorPage(title, text){
     const section = document.createElement("section");
@@ -10,7 +10,8 @@ function errorPage(title, text){
     const paragraf = document.createElement("p");
     paragraf.textContent = text;
 
-    return section.append(h1, paragraf);
+    section.append(h1, paragraf);
+    return section;
 }
 
 export function NotFoundPage(){

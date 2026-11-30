@@ -1,5 +1,5 @@
 import { NotFoundPage } from "./pages/ErrorPages.js";
-import { ContactBookPage } from "./pages/ContactBookPage";
+import { ContactBookPage } from "./pages/ContactBookPage.js";
 import { render, router } from "./router.js";// Denne import skal altid ligge i bunden af imports
 
 async function init(){
