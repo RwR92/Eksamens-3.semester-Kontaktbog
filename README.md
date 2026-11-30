@@ -5,6 +5,7 @@
 
 ### Run frontend
 
+Skal køres efter hver kodeændring:
 ```
 docker build -t kontaktbog-frontend ./frontend
 
