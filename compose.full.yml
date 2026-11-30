@@ -9,7 +9,7 @@
 # The api and frontend run from their images here: rebuild (--build) after changing code.
 
 # Same project name as compose.dev.yaml, so both use the same database volume
-name: coffeeshop
+name: contactbook
 
 services:
 
@@ -18,8 +18,8 @@ services:
     # Start again after a crash or a reboot - but not after "docker compose stop"
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: coffeeshop
-      MYSQL_USER: ${DB_USERNAME:-coffeeshop}
+      MYSQL_DATABASE: contactbook
+      MYSQL_USER: ${DB_USERNAME:-contactbook}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
     # No ports: only the api talks to MySQL, inside Docker's network
@@ -36,15 +36,15 @@ services:
       start_period: 30s
 
   api:
-    # Built from coffeeshop-api/Dockerfile. --build rebuilds it after code changes.
+    # Built from contactbook-api/Dockerfile. --build rebuilds it after code changes.
     build:
-      context: ./coffeeshop-api
-    image: coffeeshop-api:local
+      context: ./contactbook-api
+    image: contactbook-api:local
     restart: unless-stopped
     environment:
       # Use application.properties plus application-docker.properties
       SPRING_PROFILES_ACTIVE: docker
-      DB_USERNAME: ${DB_USERNAME:-coffeeshop}
+      DB_USERNAME: ${DB_USERNAME:-contactbook}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     depends_on:
       # Wait until MySQL accepts connections, not just until its container has started
@@ -64,7 +64,7 @@ services:
     # It only serves files; Caddy decides which requests reach it.
     build:
       context: ./frontend
-    image: coffeeshop-frontend:local
+    image: frontend:local
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]

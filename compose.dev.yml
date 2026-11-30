@@ -7,7 +7,7 @@
 # The passwords come from the .env file next to this file (see .env.example).
 
 # Same project name as compose.full.yaml, so both use the same database volume
-name: coffeeshop
+name: contactbook
 
 services:
 
@@ -16,8 +16,8 @@ services:
     # Start again after a crash or a reboot - but not after "docker compose stop"
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: coffeeshop
-      MYSQL_USER: ${DB_USERNAME:-coffeeshop}
+      MYSQL_DATABASE: contactbook
+      MYSQL_USER: ${DB_USERNAME:-contactbook}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
     ports:
