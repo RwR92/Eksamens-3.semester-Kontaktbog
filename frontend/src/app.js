@@ -1,0 +1,11 @@
+import { render, router } from "./router.js"; // Denne import skal altid ligge i bunden af imports
+
+async function init(){
+
+
+    router
+        .on("/", () => render(ContactBookPage))
+        .on("/contact-book", () => render(ContactBookPage))
+        .notFound()
+        .resolve()
+}
