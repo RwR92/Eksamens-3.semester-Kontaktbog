@@ -1,4 +1,6 @@
-import { render, router } from "./router.js"; // Denne import skal altid ligge i bunden af imports
+import { NotFoundPage } from "./pages/ErrorPages.js";
+import { ContactBookPage } from "./pages/ContactBookPage";
+import { render, router } from "./router.js";// Denne import skal altid ligge i bunden af imports
 
 async function init(){
 
@@ -6,6 +8,8 @@ async function init(){
     router
         .on("/", () => render(ContactBookPage))
         .on("/contact-book", () => render(ContactBookPage))
-        .notFound()
+        .notFound(() => render(NotFoundPage))
         .resolve()
 }
+
+init();
