@@ -3,7 +3,7 @@
 
 export function openDialog(createContent){
     const dialog = document.createElement("dialog");
-    dialog.className = "dialog__content";
+    dialog.className = "dialog";
 
     const content = document.createElement("div");
     content.className = "dialog__content";

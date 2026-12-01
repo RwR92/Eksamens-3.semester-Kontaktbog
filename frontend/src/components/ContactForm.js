@@ -42,7 +42,7 @@ export function createContactForm({onSubmit, onCancel}){
             data[field.name] = form.elements[field.name].value.trim();
         }
 
-        saveButton.disable = true;
+        saveButton.disabled = true;
         error.hidden = true;
         try{
             await onSubmit(data);
@@ -50,7 +50,7 @@ export function createContactForm({onSubmit, onCancel}){
             error.textContent = `Kunne ikke gemme. ${e.message}`;
             error.hidden = false;
         }finally {
-            saveButton.disable = false;
+            saveButton.disabled = false;
         }
     });
 
