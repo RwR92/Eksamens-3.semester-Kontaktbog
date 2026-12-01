@@ -10,6 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/contact-book")
 class ContactBookController {
 
+    private final ContactBookService contactBookService;
+
+    ContactBookController(ContactBookService contactBookService){
+        this.contactBookService = contactBookService;
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     void createContact(ContactRequest request){
