@@ -4,7 +4,7 @@
 // Felterne i ContactRequest (samme navne som i backenden)
 const FIELDS = [
     { name: "name", label: "Navn", type: "text", autocomplete: "name", required: true },
-    { name: "phone", label: "Telefon", type: "tel", autocomplete: "tel" },
+    { name: "phoneNumber", label: "Telefon", type: "tel", autocomplete: "tel" },
     { name: "email", label: "Email", type: "email", autocomplete: "email" },
     { name: "address", label: "Adresse", type: "text", autocomplete: "street-address" }
 ];
