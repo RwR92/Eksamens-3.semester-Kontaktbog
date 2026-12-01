@@ -1,10 +1,10 @@
-package dk.ek.kontaktbog;
+package dk.ek.contactbook;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class KontaktbogApplicationTests {
+class ContactBookApplicationTests {
 
 	@Test
 	void contextLoads() {

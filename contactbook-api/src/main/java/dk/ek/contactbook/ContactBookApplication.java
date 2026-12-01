@@ -1,12 +1,12 @@
-package dk.ek.kontaktbog;
+package dk.ek.contactbook;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class KontaktbogApplication {
+public class ContactBookApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(KontaktbogApplication.class, args);
+		SpringApplication.run(ContactBookApplication.class, args);
 	}
 }
