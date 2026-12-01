@@ -1,0 +1,55 @@
+package dk.ek.contactbook.contactbook;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+import java.util.Locale;
+
+@Entity
+class Contact {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private String email;
+    private String phoneNumber;
+    private String address;
+
+    protected Contact(){}
+
+    // Er i tvivl om hvorvidt Id burde være med her, eller eventuelt med i anden constructor.
+    private Contact(String name, String email, String phoneNumber, String address) {
+        updateDetails(name, email, phoneNumber, address);
+    }
+
+    static Contact create(String name, String email, String tlf, String address){
+        return new Contact(name, email, tlf, address);
+    }
+
+    void updateDetails(String name, String email, String phoneNumber, String address){
+        String validName = required(name, "name");
+        String validEmail = normalizeEmail(email);
+        String validPhoneNumber = phoneNumber;
+        String validAddress = address;
+
+        this.name = validName;
+        this.email = validEmail;
+        this.phoneNumber = validPhoneNumber;
+        this.address = validAddress;
+    }
+
+    static String normalizeEmail(String email){
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static String required(String value, String field){
+        if(value == null || value.isBlank()){
+            throw new IllegalArgumentException();
+        }
+        return value.trim();
+    }
+}
