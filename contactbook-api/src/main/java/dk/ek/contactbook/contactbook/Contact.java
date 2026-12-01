@@ -23,10 +23,7 @@ class Contact {
 
     // Er i tvivl om hvorvidt Id burde være med her, eller eventuelt med i anden constructor.
     private Contact(String name, String email, String phoneNumber, String address) {
-        this.name = name;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
-        this.address = address;
+        updateDetails(name, email, phoneNumber, address);
     }
 
     static Contact create(String name, String email, String tlf, String address){
