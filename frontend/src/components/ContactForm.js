@@ -9,16 +9,19 @@ const FIELDS = [
     { name: "address", label: "Adresse", type: "text", autocomplete: "street-address" }
 ];
 
-export function createContactForm({onSubmit, onCancel}){
+export function createContactForm({ contact = null, onSubmit, onCancel }){
+    const isNew = contact === null;
+
     const form = document.createElement("form");
     form.className = "contact-form";
 
     const heading = document.createElement("h2");
-    heading.textContent = "Ny kontakt";
+    heading.textContent = isNew? "Ny kontakt" : contact.name;
 
     const fieldset = document.createElement("fieldset");
+    fieldset.disabled = !isNew;
     for(const field of FIELDS){
-        fieldset.append(createField(field));
+        fieldset.append(createField(field, contact?.[field.name]));
     }
 
     const error = document.createElement("p");
@@ -26,12 +29,15 @@ export function createContactForm({onSubmit, onCancel}){
     error.hidden = true;
 
     const saveButton = createButton("submit", "Tilføj kontakt");
-    const cancelButton = createButton("button", "Annuller");
+    const cancelButton = createButton("button", isNew ? "Annuller" : "Luk");
     cancelButton.addEventListener("click", onCancel);
 
     const actions = document.createElement("div");
     actions.className = "form-actions";
-    actions.append(saveButton, cancelButton);
+    if(isNew){
+        actions.append(saveButton);
+    }
+    actions.append(cancelButton);
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -59,7 +65,7 @@ export function createContactForm({onSubmit, onCancel}){
 }
 
 
-function createField ({name, label, type, autocomplete, required = false}){
+function createField ({name, label, type, autocomplete, required = false}, value){
     const labelElement = document.createElement("label");
     labelElement.textContent = label;
 
@@ -68,6 +74,7 @@ function createField ({name, label, type, autocomplete, required = false}){
     input.type = type;
     input.autocomplete = autocomplete;
     input.required = required;
+    input.value = value ?? "";
     if(required){
         input.pattern = ".*\\S.*"; //mindst et tegn der ikke er mellemrum.
     }

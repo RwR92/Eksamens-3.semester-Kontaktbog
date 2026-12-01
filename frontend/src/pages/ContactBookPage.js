@@ -38,7 +38,7 @@ export function ContactBookPage(){
         const grid = document.createElement("ul");
         grid.className = "contact-grid";
         for(const contact of contacts){
-            grid.append(createContactCard(contact));
+            grid.append(createContactCard(contact, showContact));
         }
 
         element.replaceChildren(heading, addButton, grid);
@@ -56,21 +56,30 @@ export function ContactBookPage(){
         }));
     }
 
+    function showContact(contact){
+        openDialog((close) => createContactForm({ contact, onCancel: close }));
+    }
     return element;
 
 }
 
 
-function createContactCard(contact){
-    const card = document.createElement("li");
-    card.className = "contact-card";
+function createContactCard(contact, onOpen){
+const item = document.createElement("li");
 
-    const name = document.createElement("h3");
-    name.textContent = contact.name;
+const card = document.createElement("button");
+card.type = "button";
+card.className = "contact-card";
+card.addEventListener("click", () => onOpen(contact));
 
-    const phone = document.createElement("p");
-    phone.textContent = contact.phone || "Intet nummer";
 
-    card.append(name, phone);
-    return card;
+const name = document.createElement("h3");
+name.textContent = contact.name;
+
+const phone = document.createElement("p");
+phone.textContent = contact.phone ||"Intet nummer";
+
+card.append(name, phone);
+item.append(card);
+return item;
 }
