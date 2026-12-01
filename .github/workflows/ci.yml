@@ -29,11 +29,11 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: Kontaktbog API/pom.xml
+          cache-dependency-path: ContactBook-API/pom.xml
 
       # All tests (unit, Mockito, ArchUnit and the API tests with H2), then the jar is packaged
       - name: Run the tests
-        working-directory: Kontaktbog API
+        working-directory: ContactBook-API
         run: ./mvnw -B verify
 
       # Placeholder values only: Compose refuses to run without these variables,
@@ -47,7 +47,7 @@ jobs:
           docker compose -f compose.full.yaml config --quiet
 
       - name: Build the API image
-        run: docker build --tag Kontaktbog API:ci ./Kontaktbog API
+        run: docker build --tag contactbook-api:ci ./contactbook-api
 
       - name: Build the frontend image
         run: docker build --tag frontend:ci ./frontend
