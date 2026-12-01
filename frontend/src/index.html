@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link href="/style.css" rel="stylesheet">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "navigo": "/vendor/navigo.js"
+            }
+        }
+    </script>
+</head>
+<body>
+<header>
+    <nav>
+        <a href="/" data-navigo>index</a>
+        <a href="/contact-book" data-navigo>Kontaktbog</a>
+        <a href="/calender" data-navigo>Kalender</a>
+    </nav>
+</header>
+<main id="app"></main>
+<footer>
+    <p>Kontaktbog 2027</p>
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
