@@ -29,11 +29,11 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: ContactBook-API/pom.xml
+          cache-dependency-path: contactbook-api/pom.xml
 
       # All tests (unit, Mockito, ArchUnit and the API tests with H2), then the jar is packaged
       - name: Run the tests
-        working-directory: ContactBook-API
+        working-directory: contactbook-api
         run: ./mvnw -B verify
 
       # Placeholder values only: Compose refuses to run without these variables,
