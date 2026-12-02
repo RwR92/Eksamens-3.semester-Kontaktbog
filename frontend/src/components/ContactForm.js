@@ -9,7 +9,7 @@ const FIELDS = [
     { name: "address", label: "Adresse", type: "text", autocomplete: "street-address" }
 ];
 
-export function createContactForm({contact = null, onSubmit, onCancel, onDelete}) {
+export function createContactForm({contact = null, onSubmit, onCancel, onDelete, onEdit}) {
     const isNew = contact === null;
 
     const form = document.createElement("form");
@@ -41,13 +41,19 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete}
         }
     })
 
+    const editButton = createButton("button", "Redigér kontakt");
+    editButton.className = "edit-button";
+    editButton.addEventListener("click", onEdit, async () =>{
+
+    })
+
     const actions = document.createElement("div");
     actions.className = "form-actions";
     if (isNew) {
         actions.append(saveButton);
     }
     if (!isNew) {
-        actions.append(deleteButton);
+        actions.append(deleteButton, editButton);
     }
     actions.append(cancelButton);
 
