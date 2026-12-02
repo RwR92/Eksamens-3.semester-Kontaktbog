@@ -22,6 +22,12 @@ class ContactBookController {
         contactBookService.create(request);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteContact(@PathVariable Long id){
+        contactBookService.delete(id);
+    }
+
     @GetMapping
     List<ContactResponse> getAll(){
         return contactBookService.getAll();
