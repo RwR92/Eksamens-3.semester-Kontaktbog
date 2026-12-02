@@ -8,6 +8,13 @@ Første gang: `cp .env.example .env` og udfyld passwords i `.env`.
 
 ```
 docker compose -f compose.dev.yml up -d
+
+Kør denne sql query efter at have connected til databasen gennem din IDE's database funktion.
+
+INSERT INTO contact (name, email, phone_number, address) VALUES
+    ('Anna Jensen', 'anna@eksempel.dk', '20112233', 'Nørregade 12, 8000 Aarhus C'),
+    ('Bo Nielsen', 'bo@eksempel.dk', '31445566', NULL),
+    ('Camilla Holm', 'camilla@eksempel.dk', NULL, NULL);
 ```
 
 ### Start backend
