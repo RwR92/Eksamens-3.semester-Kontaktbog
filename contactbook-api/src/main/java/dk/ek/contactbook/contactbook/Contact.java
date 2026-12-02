@@ -46,7 +46,7 @@ class Contact {
 
     private static String required(String value, String field){
         if(value == null || value.isBlank()){
-            throw new IllegalArgumentException(); // mangler ordentlig error-handling
+            throw new IllegalArgumentException("Name is required"); // mangler ordentlig error-handling
         }
         return value.trim();
     }

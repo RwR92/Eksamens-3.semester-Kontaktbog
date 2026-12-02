@@ -18,12 +18,13 @@ class ContactBookService {
     }
 
     void create(ContactRequest request){
-        contactRepository.save(Contact.create(
+        // Mangler refactoring; burde måske kalde dto-metode
+        Contact contact = Contact.create(
                 request.name(),
                 request.email(),
                 request.phoneNumber(),
-                request.address()
-        ));
+                request.address());
+        contactRepository.save(contact);
     }
 
     public List<ContactResponse> getAll(){
