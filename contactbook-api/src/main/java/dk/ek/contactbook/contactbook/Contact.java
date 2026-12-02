@@ -1,11 +1,10 @@
 package dk.ek.contactbook.contactbook;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 @Entity
 class Contact {
@@ -72,4 +71,25 @@ class Contact {
     public String getAddress() {
         return address;
     }
+
+    void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    void removeTag(Tag tag) {
+        tags.remove(tag);
+    }
+
+    // 'Set' for at undgå dubletter.
+    Set<Tag> getTags() {
+        return Set.copyOf(tags);
+    }
+
+    @ManyToMany
+    @JoinTable(
+            name = "contact_tags",
+            joinColumns = @JoinColumn(name = "contact_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private Set<Tag> tags = new HashSet<>();
+
 }

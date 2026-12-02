@@ -26,4 +26,14 @@ class ContactBookController {
     List<ContactResponse> getAll(){
         return contactBookService.getAll();
     }
+
+    @PostMapping("/{contactId}/tags/{tagId}")
+    ContactResponse addTag(@PathVariable Long contactId, @PathVariable Long tagId) {
+        return contactBookService.addTag(contactId, tagId);
+    }
+
+    @DeleteMapping("/{contactId}/tags/{tagId}")
+    ContactResponse removeTag(@PathVariable Long contactId, @PathVariable Long tagId) {
+        return contactBookService.removeTag(contactId, tagId);
+    }
 }
