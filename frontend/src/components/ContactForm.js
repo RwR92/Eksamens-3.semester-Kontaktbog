@@ -59,8 +59,10 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete}
 
         fieldset.disabled = false;
         deleteButton.hidden = true;
+        editButton.hidden = true;
 
         saveButton.hidden = false;
+        saveButton.textContent = "Gem";
 
 
 
