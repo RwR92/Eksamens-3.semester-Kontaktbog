@@ -9,8 +9,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +21,9 @@ class ContactBookServiceTest {
 
     @Mock
     private ContactRepository repository;
+
+    @Mock
+    TagRepository tagRepository;
 
     @Mock
     private ContactBookController controller;
@@ -69,4 +74,29 @@ class ContactBookServiceTest {
 
         verify(repository).deleteById(1L);
     }
+    @Test
+    void addTag_putsTheTagOnTheContact() {
+        Contact contact = Contact.create("Anna Jensen", "anna@eksempel.dk", "20112233", null);
+        when(repository.findById(1L)).thenReturn(Optional.of(contact));
+        when(tagRepository.findById(3L)).thenReturn(Optional.of(Tag.create("Arbejde")));
+
+        ContactResponse result = service.addTag(1L, 3L);
+
+        assertEquals(1, result.tags().size());
+        assertEquals("Arbejde", result.tags().get(0).name());
+    }
+
+    @Test
+    void removeTag_takesTheTagOffTheContact() {
+        Contact contact = Contact.create("Anna Jensen", "anna@eksempel.dk", "20112233", null);
+        Tag work = Tag.create("Arbejde");
+        contact.addTag(work);
+        when(repository.findById(1L)).thenReturn(Optional.of(contact));
+        when(tagRepository.findById(3L)).thenReturn(Optional.of(work));
+
+        ContactResponse result = service.removeTag(1L, 3L);
+
+        assertTrue(result.tags().isEmpty());
+    }
+
 }

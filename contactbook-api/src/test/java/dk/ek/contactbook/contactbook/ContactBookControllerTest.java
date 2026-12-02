@@ -27,14 +27,16 @@ public class ContactBookControllerTest {
     @Test
     void getAll_returnsContactsAsJson() throws Exception{
         when(service.getAll()).thenReturn(List.of(
-                new ContactResponse(1L, "Anna Jensen", "anna@eksempel.dk", "20112233", null)
+                new ContactResponse(1L, "Anna Jensen", "anna@eksempel.dk", "20112233",
+                        null, List.of(new TagResponse(3L, "Arbejde")))
         ));
 
         mockMvc.perform(get("/api/contact-book"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Anna Jensen"))
-                .andExpect(jsonPath("$[0].phoneNumber").value("20112233"));
+                .andExpect(jsonPath("$[0].phoneNumber").value("20112233"))
+                .andExpect(jsonPath("$[0].tags[0].name").value("Arbejde"));
     }
 
     @Test
