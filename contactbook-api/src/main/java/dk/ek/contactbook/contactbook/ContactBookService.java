@@ -2,6 +2,7 @@ package dk.ek.contactbook.contactbook;
 
 import dk.ek.contactbook.common.exception.NotFoundException;
 import jakarta.transaction.Transactional;
+import org.hibernate.loader.ast.internal.CollectionLoaderNamedQuery;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ import java.util.Optional;
 @Transactional
 class ContactBookService {
 
-    final ContactRepository contactRepository;
+    private final ContactRepository contactRepository;
     private final TagRepository tagRepository;
 
     ContactBookService(ContactRepository contactRepository, TagRepository tagRepository) {
@@ -21,10 +22,20 @@ class ContactBookService {
     }
 
     void create(ContactRequest request){
-
+        // Mangler refactoring; burde måske kalde dto-metode
+        Contact contact = Contact.create(
+                request.name(),
+                request.email(),
+                request.phoneNumber(),
+                request.address());
+        contactRepository.save(contact);
     }
 
-    List<ContactResponse> getAll(){
+    void delete(Long id){
+        contactRepository.deleteById(id);
+    }
+
+    public List<ContactResponse> getAll(){
         List<ContactResponse> responses = new ArrayList<>();
 
         for(Contact contact : contactRepository.findAllByOrderByNameAsc()){

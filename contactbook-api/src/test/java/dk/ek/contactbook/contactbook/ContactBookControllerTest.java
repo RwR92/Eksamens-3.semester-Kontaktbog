@@ -8,7 +8,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,5 +37,13 @@ public class ContactBookControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Anna Jensen"))
                 .andExpect(jsonPath("$[0].phoneNumber").value("20112233"))
                 .andExpect(jsonPath("$[0].tags[0].name").value("Arbejde"));
+    }
+
+    @Test
+    void delete_returns204() throws Exception{
+        mockMvc.perform(delete("/api/contact-book/1"))
+                .andExpect(status().isNoContent());
+
+        verify(service).delete(1L);
     }
 }

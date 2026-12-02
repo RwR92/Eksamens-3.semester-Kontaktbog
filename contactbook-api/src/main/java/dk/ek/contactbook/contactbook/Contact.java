@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Set;
 
 @Entity
+@Table(name = "contacts")
 class Contact {
 
     @Id
@@ -25,8 +26,8 @@ class Contact {
         updateDetails(name, email, phoneNumber, address);
     }
 
-    static Contact create(String name, String email, String tlf, String address){
-        return new Contact(name, email, tlf, address);
+    static Contact create(String name, String email, String phoneNumber, String address){
+        return new Contact(name, email, phoneNumber, address);
     }
 
     void updateDetails(String name, String email, String phoneNumber, String address){
@@ -47,7 +48,7 @@ class Contact {
 
     private static String required(String value, String field){
         if(value == null || value.isBlank()){
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Name is required"); // mangler ordentlig error-handling
         }
         return value.trim();
     }

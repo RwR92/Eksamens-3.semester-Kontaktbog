@@ -1,39 +1,45 @@
 package dk.ek.contactbook.contactbook;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ContactBookServiceTest {
 
     @Mock
-    ContactRepository repository;
+    private ContactRepository repository;
 
     @Mock
     TagRepository tagRepository;
 
     @Mock
-    ContactBookController controller;
+    private ContactBookController controller;
 
     @InjectMocks
-    ContactBookService service;
+    private ContactBookService service;
 
+    // Valid contact request
+    private final ContactRequest requestValid = new ContactRequest("Nicklas", "example@mail.com", "12345678", "placeTown");
+
+    // Invalid contact request: Name is required
+    private final ContactRequest requestInvalid = new ContactRequest("", "example@mail.com", "12345678", "placeTown");
 
     @Test
     void getAll_returnsContactsFromRepository(){
         when(repository.findAllByOrderByNameAsc()).thenReturn(List.of(
-//                Contact.create("Anna Jensen", "anna@eksempel.dk", "20112233", null),
-//                Contact.create("Bo Nielsen", "bo@eksempel.dk", "31445566", null)
                 Contact.create("Anna Jensen", "anna@eksempel.dk", "20112233", null),
                 Contact.create("Bo Nielsen", "bo@eksempel.dk", "31445566", null)
         ));
@@ -45,6 +51,29 @@ class ContactBookServiceTest {
         assertEquals("31445566", result.get(1).phoneNumber());
     }
 
+    @Test
+    void creatingContactObjectWithValidDetailsSucceed(){
+        Assertions.assertDoesNotThrow(
+                () -> service.create(requestValid)
+        );
+    }
+
+    @Test
+    void creatingContactObjectWithInvalidDetailsThrowException(){
+        IllegalArgumentException exception =
+                Assertions.assertThrows(
+                        IllegalArgumentException.class,() -> service.create(requestInvalid)
+                );
+
+        Assertions.assertEquals("Name is required",exception.getMessage());
+    }
+
+    @Test
+    void delete_removesContactFromRepository(){
+        service.delete(1L);
+
+        verify(repository).deleteById(1L);
+    }
     @Test
     void addTag_putsTheTagOnTheContact() {
         Contact contact = Contact.create("Anna Jensen", "anna@eksempel.dk", "20112233", null);
