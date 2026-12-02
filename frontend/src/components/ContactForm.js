@@ -3,24 +3,24 @@
 
 // Felterne i ContactRequest (samme navne som i backenden)
 const FIELDS = [
-    { name: "name", label: "Navn", type: "text", autocomplete: "name", required: true },
-    { name: "email", label: "Email", type: "email", autocomplete: "email" },
-    { name: "phoneNumber", label: "Telefon", type: "tel", autocomplete: "tel" },
-    { name: "address", label: "Adresse", type: "text", autocomplete: "street-address" }
+    {name: "name", label: "Navn", type: "text", autocomplete: "name", required: true},
+    {name: "email", label: "Email", type: "email", autocomplete: "email"},
+    {name: "phoneNumber", label: "Telefon", type: "tel", autocomplete: "tel"},
+    {name: "address", label: "Adresse", type: "text", autocomplete: "street-address"}
 ];
 
-export function createContactForm({ contact = null, onSubmit, onCancel }){
+export function createContactForm({contact = null, onSubmit, onCancel, onDelete}) {
     const isNew = contact === null;
 
     const form = document.createElement("form");
     form.className = "contact-form";
 
     const heading = document.createElement("h2");
-    heading.textContent = isNew? "Ny kontakt" : contact.name;
+    heading.textContent = isNew ? "Ny kontakt" : contact.name;
 
     const fieldset = document.createElement("fieldset");
     fieldset.disabled = !isNew;
-    for(const field of FIELDS){
+    for (const field of FIELDS) {
         fieldset.append(createField(field, contact?.[field.name]));
     }
 
@@ -29,13 +29,36 @@ export function createContactForm({ contact = null, onSubmit, onCancel }){
     error.hidden = true;
 
     const saveButton = createButton("submit", "Tilføj kontakt");
+
     const cancelButton = createButton("button", isNew ? "Annuller" : "Luk");
     cancelButton.addEventListener("click", onCancel);
 
+    const deleteButton = createButton("button", "Slet kontakt");
+    deleteButton.className = "danger-button"
+    deleteButton.addEventListener("click",async () =>{
+        if(!confirm(`Slet ${contact.name} ?`)){
+            return;
+        }
+
+        deleteButton.disabled = true;
+        error.hidden = true;
+
+        try{
+            await onDelete(contact);
+        }catch (e){
+            error.textContent = `Kunne ikke slette. ${e.message}`;
+            error.hidden = false;
+            deleteButton.disabled = false;
+        }
+    });
+
     const actions = document.createElement("div");
     actions.className = "form-actions";
-    if(isNew){
+    if (isNew) {
         actions.append(saveButton);
+    }
+    if (!isNew) {
+        actions.append(deleteButton);
     }
     actions.append(cancelButton);
 
@@ -44,18 +67,18 @@ export function createContactForm({ contact = null, onSubmit, onCancel }){
 
         // Byg data ud fra FIELDS og fjern mellemrum i hver ende
         const data = {};
-        for (const field of FIELDS){
+        for (const field of FIELDS) {
             data[field.name] = form.elements[field.name].value.trim();
         }
 
         saveButton.disabled = true;
         error.hidden = true;
-        try{
+        try {
             await onSubmit(data);
-        }catch (e){
+        } catch (e) {
             error.textContent = `Kunne ikke gemme. ${e.message}`;
             error.hidden = false;
-        }finally {
+        } finally {
             saveButton.disabled = false;
         }
     });
@@ -65,7 +88,7 @@ export function createContactForm({ contact = null, onSubmit, onCancel }){
 }
 
 
-function createField ({name, label, type, autocomplete, required = false}, value){
+function createField({name, label, type, autocomplete, required = false}, value) {
     const labelElement = document.createElement("label");
     labelElement.textContent = label;
 
@@ -75,7 +98,7 @@ function createField ({name, label, type, autocomplete, required = false}, value
     input.autocomplete = autocomplete;
     input.required = required;
     input.value = value ?? "";
-    if(required){
+    if (required) {
         input.pattern = ".*\\S.*"; //mindst et tegn der ikke er mellemrum.
     }
 
@@ -83,7 +106,7 @@ function createField ({name, label, type, autocomplete, required = false}, value
     return labelElement;
 }
 
-function createButton(type, text){
+function createButton(type, text) {
     const button = document.createElement("button");
     button.type = type;
     button.textContent = text;

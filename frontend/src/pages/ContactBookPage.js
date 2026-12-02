@@ -2,7 +2,7 @@
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
-import { createContact, getContacts } from "../services/contacts.js";
+import { createContact, getContacts, deleteContact } from "../services/contacts.js";
 export function ContactBookPage(){
     setTitle("Kontakter")
     const element = document.createElement("section");
@@ -56,7 +56,15 @@ export function ContactBookPage(){
     }
 
     function showContact(contact){
-        openDialog((close) => createContactForm({ contact, onCancel: close }));
+        openDialog((close) => createContactForm({
+            contact,
+            onCancel: close,
+        async onDelete(contact){
+                await deleteContact(contact.id);
+                close();
+                load();
+            }
+        }));
     }
     return element;
 }
