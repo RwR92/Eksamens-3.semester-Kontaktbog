@@ -1,0 +1,12 @@
+// alle kald til backendens /api/contacts
+
+import {getJSON, sendJSON} from "./http.js";
+
+
+export function getContacts(){
+    return getJSON("/api/contact-book")
+}
+
+export function createContact(contact){
+    return sendJSON("POST", "/api/contact-book", contact);
+}

@@ -1,5 +1,29 @@
 package dk.ek.contactbook.contactbook;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/contact-book")
 class ContactBookController {
+
+   final ContactBookService contactBookService;
+
+    ContactBookController(ContactBookService contactBookService) {
+        this.contactBookService = contactBookService;
+    }
+
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    void createContact(ContactRequest request){
+
+    }
+
+    @GetMapping
+    List<ContactResponse> getAll(){
+        return contactBookService.getAll();
+    }
 }
