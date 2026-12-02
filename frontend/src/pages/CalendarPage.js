@@ -1,10 +1,17 @@
 export function CalendarPage() {
     const today = new Date();
 
-    let selectedMonth = today.getMonth();
-    let selectedYear = today.getFullYear();
 
-    console.log("Month: ", selectedMonth);
-    console.log("Year: ", selectedYear);
+    const selectedDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1
+    );
 
+
+    const container = document.createElement("section");
+
+    console.log("Selected date:", selectedDate.toDateString());
+    selectedDate.setMonth(selectedDate.getMonth() + 1);
+    console.log("after action: ", selectedDate.toDateString());
 }
