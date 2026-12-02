@@ -18,8 +18,14 @@ class ContactBookController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    void createContact(ContactRequest request){
+    void createContact(@RequestBody ContactRequest request){
+        contactBookService.create(request);
+    }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteContact(@PathVariable Long id){
+        contactBookService.delete(id);
     }
 
     @GetMapping
