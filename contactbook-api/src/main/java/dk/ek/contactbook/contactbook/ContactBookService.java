@@ -1,6 +1,7 @@
 package dk.ek.contactbook.contactbook;
 
 import jakarta.transaction.Transactional;
+import org.hibernate.loader.ast.internal.CollectionLoaderNamedQuery;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -17,7 +18,12 @@ class ContactBookService {
     }
 
     void create(ContactRequest request){
-
+        contactRepository.save(Contact.create(
+                request.name(),
+                request.email(),
+                request.phoneNumber(),
+                request.address()
+        ));
     }
 
     public List<ContactResponse> getAll(){

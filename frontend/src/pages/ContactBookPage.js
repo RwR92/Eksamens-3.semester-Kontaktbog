@@ -59,8 +59,8 @@ export function ContactBookPage(){
         openDialog((close) => createContactForm({ contact, onCancel: close }));
     }
     return element;
-
 }
+
 
 
 function createContactCard(contact, onOpen){

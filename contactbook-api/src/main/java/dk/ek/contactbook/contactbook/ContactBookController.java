@@ -18,8 +18,8 @@ class ContactBookController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    void createContact(ContactRequest request){
-
+    void createContact(@RequestBody ContactRequest request){
+        contactBookService.create(request);
     }
 
     @GetMapping
