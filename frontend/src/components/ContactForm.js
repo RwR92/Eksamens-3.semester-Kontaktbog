@@ -3,10 +3,10 @@
 
 // Felterne i ContactRequest (samme navne som i backenden)
 const FIELDS = [
-    { name: "name", label: "Navn", type: "text", autocomplete: "name", required: true },
-    { name: "email", label: "Email", type: "email", autocomplete: "email" },
-    { name: "phoneNumber", label: "Telefon", type: "tel", autocomplete: "tel" },
-    { name: "address", label: "Adresse", type: "text", autocomplete: "street-address" }
+    {name: "name", label: "Navn", type: "text", autocomplete: "name", required: true},
+    {name: "email", label: "Email", type: "email", autocomplete: "email"},
+    {name: "phoneNumber", label: "Telefon", type: "tel", autocomplete: "tel"},
+    {name: "address", label: "Adresse", type: "text", autocomplete: "street-address"}
 ];
 
 export function createContactForm({contact = null, onSubmit, onCancel, onDelete, onEdit}) {
@@ -39,7 +39,18 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         if(!confirm(`Slet ${contact.name}?`)){
             return;
         }
-    })
+
+        deleteButton.disabled = true;
+        error.hidden = true;
+
+        try{
+            await onDelete(contact);
+        }catch (e){
+            error.textContent = `Kunne ikke slette. ${e.message}`;
+            error.hidden = false;
+            deleteButton.disabled = false;
+        }
+    });
 
     const editButton = createButton("button", "Redigér kontakt");
     editButton.className = "edit-button";
