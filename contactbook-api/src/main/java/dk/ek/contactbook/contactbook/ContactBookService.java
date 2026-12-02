@@ -35,7 +35,8 @@ class ContactBookService {
         contactRepository.deleteById(id);
     }
 
-    public List<ContactResponse> getAll(){
+    @Transactional
+    List<ContactResponse> getAll(){
         List<ContactResponse> responses = new ArrayList<>();
 
         for(Contact contact : contactRepository.findAllByOrderByNameAsc()){
