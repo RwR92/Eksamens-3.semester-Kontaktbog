@@ -1,10 +1,12 @@
 package dk.ek.contactbook.contactbook;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
@@ -15,14 +17,19 @@ import static org.mockito.Mockito.when;
 class ContactBookServiceTest {
 
     @Mock
-    ContactRepository repository;
+    private ContactRepository repository;
 
     @Mock
-    ContactBookController controller;
+    private ContactBookController controller;
 
     @InjectMocks
-    ContactBookService service;
+    private ContactBookService service;
 
+    // Valid contact request
+    private final ContactRequest requestValid = new ContactRequest("Nicklas", "example@mail.com", "12345678", "placeTown");
+
+    // Invalid contact request: Name is required
+    private final ContactRequest requestInvalid = new ContactRequest("", "example@mail.com", "12345678", "placeTown");
 
     @Test
     void getAll_returnsContactsFromRepository(){
@@ -38,4 +45,20 @@ class ContactBookServiceTest {
         assertEquals("31445566", result.get(1).phoneNumber());
     }
 
+    @Test
+    void creatingContactObjectWithValidDetailsSucceed(){
+        Assertions.assertDoesNotThrow(
+                () -> service.create(requestValid)
+        );
+    }
+
+    @Test
+    void creatingContactObjectWithInvalidDetailsThrowException(){
+        IllegalArgumentException exception =
+                Assertions.assertThrows(
+                        IllegalArgumentException.class,() -> service.create(requestInvalid)
+                );
+
+        Assertions.assertEquals("Name is required",exception.getMessage());
+    }
 }

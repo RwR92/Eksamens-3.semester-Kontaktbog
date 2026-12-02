@@ -67,8 +67,8 @@ export function ContactBookPage(){
         }));
     }
     return element;
-
 }
+
 
 
 function createContactCard(contact, onOpen){
