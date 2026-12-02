@@ -8,10 +8,33 @@ export function CalendarPage() {
         1
     );
 
+    function changeMonth(offset) {
+        selectedDate.setMonth(
+            selectedDate.getMonth() + offset
+        )
+
+        monthLabel.textContent = selectedDate.toDateString();
+    }
 
     const container = document.createElement("section");
 
-    console.log("Selected date:", selectedDate.toDateString());
-    selectedDate.setMonth(selectedDate.getMonth() + 1);
-    console.log("after action: ", selectedDate.toDateString());
+    const previousButton = document.createElement("button");
+    previousButton.textContent = "Sidste måned";
+    previousButton.addEventListener("click", () => {
+        changeMonth(-1);
+    });
+
+    const nextButton = document.createElement("button");
+    nextButton.textContent = "Næste måned";
+    nextButton.addEventListener("click", () => {
+        changeMonth(1);
+    }); 
+
+    const monthLabel = document.createElement("h2");
+    monthLabel.textContent = selectedDate.toDateString();
+
+    
+    container.append(previousButton, monthLabel, nextButton);
+
+    return container;
 }

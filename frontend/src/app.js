@@ -9,7 +9,7 @@ function init(){
     router
         .on("/", () => render(ContactBookPage))
         .on("/contact-book", () => render(ContactBookPage))
-        .on("/calendar", () => CalendarPage())
+        .on("/calendar", () => render(CalendarPage))
         .notFound(() => render(NotFoundPage))
         .resolve();
 }
