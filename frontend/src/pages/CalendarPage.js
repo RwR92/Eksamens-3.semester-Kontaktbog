@@ -2,18 +2,26 @@ export function CalendarPage() {
     const today = new Date();
 
 
+
     const selectedDate = new Date(
         today.getFullYear(),
         today.getMonth(),
         1
     );
+    
+    function updateMonthLabel() {
+        monthLabel.textContent = selectedDate.toLocaleDateString("da-DK", {
+            month: "long",
+            year: "numeric"
+        });
+    }
 
     function changeMonth(offset) {
         selectedDate.setMonth(
             selectedDate.getMonth() + offset
         )
 
-        monthLabel.textContent = selectedDate.toDateString();
+        updateMonthLabel();
     }
 
     const container = document.createElement("section");
@@ -31,7 +39,7 @@ export function CalendarPage() {
     }); 
 
     const monthLabel = document.createElement("h2");
-    monthLabel.textContent = selectedDate.toDateString();
+    updateMonthLabel();
 
     
     container.append(previousButton, monthLabel, nextButton);
