@@ -8,8 +8,9 @@ async function init(){
     router
         .on("/", () => render(ContactBookPage))
         .on("/contact-book", () => render(ContactBookPage))
+        .on("/calendar", () => console.log("calendar route reached"))
         .notFound(() => render(NotFoundPage))
         .resolve()
-}
+}   
 
 init();
