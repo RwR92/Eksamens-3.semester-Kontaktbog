@@ -35,8 +35,8 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete}
 
     const deleteButton = createButton("button", "Slet kontakt");
     deleteButton.className = "danger-button"
-    deleteButton.addEventListener("click", onDelete, async () =>{
-        if(!confirm(`Slet ${contact.name}?`)){
+    deleteButton.addEventListener("click",async () =>{
+        if(!confirm(`Slet ${contact.name} ?`)){
             return;
         }
 
