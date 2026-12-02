@@ -19,6 +19,8 @@ class TagService {
         this.tagRepository = tagRepository;
     }
 
+    // Transaktion: databaseforbindelsen er åben, mens tags hentes og konverteres.
+    // readOnly: der gemmes intet, så Hibernate springer 'ændringstjekket' over.
     @Transactional(readOnly = true)
     List<TagResponse> getAll() {
         List<TagResponse> responses = new ArrayList<>();
@@ -37,11 +39,10 @@ class TagService {
         return TagResponse.from(tagRepository.save(tag));
     }
 
-    // No save() needed: the tag is managed, so JPA writes the new name on commit
     TagResponse rename(Long id, TagRequest request) {
         Tag tag = findTag(id);
 
-        // Only check for duplicates if the name actually changes
+        // Der tjekkes kun for dubletter hvis navnet faktisk ændres
         if (!tag.getName().equalsIgnoreCase(request.name().trim())) {
             requireNameIsFree(request.name());
         }
