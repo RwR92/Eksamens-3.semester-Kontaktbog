@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -60,5 +61,12 @@ class ContactBookServiceTest {
                 );
 
         Assertions.assertEquals("Name is required",exception.getMessage());
+    }
+
+    @Test
+    void delete_removesContactFromRepository(){
+        service.delete(1L);
+
+        verify(repository).deleteById(1L);
     }
 }
