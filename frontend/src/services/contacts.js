@@ -14,3 +14,7 @@ export function createContact(contact){
 export function deleteContact(id){
     return sendJSON("DELETE", `/api/contact-book/${id}`);
 }
+
+export function editContact(contact, id) {
+    return sendJSON("PUT", `/api/contact-book${contact}/${id}`);
+}

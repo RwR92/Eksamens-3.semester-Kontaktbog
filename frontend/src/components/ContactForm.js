@@ -9,7 +9,7 @@ const FIELDS = [
     {name: "address", label: "Adresse", type: "text", autocomplete: "street-address"}
 ];
 
-export function createContactForm({contact = null, onSubmit, onCancel, onDelete, onEdit}) {
+export function createContactForm({contact = null, onSubmit, onCancel, onDelete}) {
     const isNew = contact === null;
 
     const form = document.createElement("form");
@@ -29,6 +29,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     error.hidden = true;
 
     const saveButton = createButton("submit", "Tilføj kontakt");
+    saveButton.hidden = true;
 
     const cancelButton = createButton("button", isNew ? "Annuller" : "Luk");
     cancelButton.addEventListener("click", onCancel);
@@ -54,14 +55,22 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
 
     const editButton = createButton("button", "Redigér kontakt");
     editButton.className = "edit-button";
-    editButton.addEventListener("click", onEdit, async () =>{
+    editButton.addEventListener("click", async () =>{
+
+        fieldset.disabled = false;
+        deleteButton.hidden = true;
+
+        saveButton.hidden = false;
+
+
 
     })
 
     const actions = document.createElement("div");
     actions.className = "form-actions";
+    actions.append(saveButton);
     if (isNew) {
-        actions.append(saveButton);
+        saveButton.hidden = false;
     }
     if (!isNew) {
         actions.append(deleteButton, editButton);
@@ -76,7 +85,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         for (const field of FIELDS) {
             data[field.name] = form.elements[field.name].value.trim();
         }
-
+        console.log(data);
         saveButton.disabled = true;
         error.hidden = true;
         try {
