@@ -2,8 +2,7 @@
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
-//MIDLERTIDIG
-import {createContact, getContacts} from "../services/contacts.fake.js"
+import { createContact, getContacts } from "../services/contacts.js";
 export function ContactBookPage(){
     setTitle("Kontakter")
     const element = document.createElement("section");
@@ -77,7 +76,7 @@ const name = document.createElement("h3");
 name.textContent = contact.name;
 
 const phone = document.createElement("p");
-phone.textContent = contact.phone ||"Intet nummer";
+phone.textContent = contact.phoneNumber ||"Intet nummer";
 
 card.append(name, phone);
 item.append(card);
