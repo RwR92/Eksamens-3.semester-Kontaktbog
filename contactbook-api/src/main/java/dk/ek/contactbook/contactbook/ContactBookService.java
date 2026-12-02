@@ -27,6 +27,10 @@ class ContactBookService {
         contactRepository.save(contact);
     }
 
+    void delete(Long id){
+        contactRepository.deleteById(id);
+    }
+
     public List<ContactResponse> getAll(){
         List<ContactResponse> responses = new ArrayList<>();
 
