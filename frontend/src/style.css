@@ -1,0 +1,234 @@
+/* Mørkt tema (standard) */
+:root {
+    color-scheme: dark;
+    --bg: #111318;
+    --surface: #1b1e25;
+    --border: #2e333d;
+    --text: #e6e8ec;
+    --text-muted: #9aa1ad;
+    --primary: #6b9bff;
+    --danger: #ff6b6b;
+    --tag-bg: #26324d;
+    --tag-text: #b9ccff;
+}
+
+/* Lyst tema, når brugeren vælger det */
+@media (prefers-color-scheme: light){
+    :root {
+        color-scheme: light;
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --border: #dddddd;
+        --text: #15171c;
+        --text-muted: #555555;
+        --primary: #1f4fc7;
+        --danger: #b00020;
+        --tag-bg: #e8eefc;
+        --tag-text: #173c99;
+    }
+}
+
+
+
+/* Grundlayout */
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    color: var(--primary);
+}
+
+header nav,
+main,
+footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+}
+
+header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+header nav {
+    display: flex;
+    gap: 1.5rem;
+}
+
+nav a[aria-current="page"] {
+    font-weight: 700;
+}
+
+
+/* Søgefelt og filtre over listen */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.toolbar input,
+.toolbar select {
+    flex: 1 1 16rem;
+}
+
+
+/* Kontaktkort i et grid */
+.contact-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.contact-card {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.contact-card:hover,
+.contact-card:focus-visible {
+    border-color: var(--primary);
+}
+
+.contact-card h3 { margin: 0 0 0.25rem; }
+.contact-card p { margin: 0; color: var(--text-muted); }
+
+
+/* Dialog */
+.dialog {
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    width: min(28rem, 90vw);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.dialog__content { padding: 1.5rem; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+
+
+/* Formular og andre felter */
+.contact-form fieldset {
+    border: none;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.contact-form label {
+    display: grid;
+    gap: 0.25rem;
+    font-weight: 600;
+}
+
+.contact-form input,
+.toolbar input,
+.toolbar select {
+    font: inherit;
+    padding: 0.5rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
+.form-error{ color: #b00020}
+ /*kalender styling */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+.calendar{
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+.calendar-day,
+.calendar-empty {
+    min-height: 3rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+.calendar-empty{
+    background: var(--bg);
+}
+
+.calendar-today {
+    background: var(--bg);
+    border-color: var(--primary);
+    font-weight: 700;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+.calendar-weekday{
+    text-align: center;
+    font-weight: 600;
+    padding: 0.5rem;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+}
+
+/* Låst formular: felterne ligner almindelig tekst */
+.contact-form fieldset:disabled input {
+    border-color: transparent;
+    background: transparent;
+    color: inherit;
+    padding-left: 0;
+}
+
+.form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.form-error { color: var(--danger); }
+
+
+/* Knapper */
+button {
+    font: inherit;
+    padding: 0.5rem 1rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    border-color: var(--primary);
+}
+
+.danger-button {
+    margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
+    color: var(--danger);
+    border-color: var(--danger);
+    background: transparent;
+}
+
+

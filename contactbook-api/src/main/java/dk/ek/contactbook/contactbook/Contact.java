@@ -1,0 +1,97 @@
+package dk.ek.contactbook.contactbook;
+
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
+@Entity
+@Table(name = "contacts")
+class Contact {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private String email;
+    private String phoneNumber;
+    private String address;
+
+    protected Contact(){}
+
+    // Er i tvivl om hvorvidt Id burde være med her, eller eventuelt med i anden constructor.
+    private Contact(String name, String email, String phoneNumber, String address) {
+        updateDetails(name, email, phoneNumber, address);
+    }
+
+    static Contact create(String name, String email, String phoneNumber, String address){
+        return new Contact(name, email, phoneNumber, address);
+    }
+
+    void updateDetails(String name, String email, String phoneNumber, String address){
+        String validName = required(name, "name");
+        String validEmail = normalizeEmail(email);
+        String validPhoneNumber = phoneNumber;
+        String validAddress = address;
+
+        this.name = validName;
+        this.email = validEmail;
+        this.phoneNumber = validPhoneNumber;
+        this.address = validAddress;
+    }
+
+    static String normalizeEmail(String email){
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static String required(String value, String field){
+        if(value == null || value.isBlank()){
+            throw new IllegalArgumentException("Name is required"); // mangler ordentlig error-handling
+        }
+        return value.trim();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    void removeTag(Tag tag) {
+        tags.remove(tag);
+    }
+
+    // 'Set' bruges for at undgå dubletter.
+    Set<Tag> getTags() {
+        return Set.copyOf(tags);
+    }
+
+    // Koblingstabel mellem 'contacts' og 'tags', da de har many-to-many relation
+    @ManyToMany
+    @JoinTable(
+            name = "contact_tags",
+            joinColumns = @JoinColumn(name = "contact_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private Set<Tag> tags = new HashSet<>();
+
+}
