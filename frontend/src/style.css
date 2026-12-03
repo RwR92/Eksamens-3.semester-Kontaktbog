@@ -1,9 +1,42 @@
+/* Mørkt tema (standard) */
+:root {
+    color-scheme: dark;
+    --bg: #111318;
+    --surface: #1b1e25;
+    --border: #2e333d;
+    --text: #e6e8ec;
+    --text-muted: #9aa1ad;
+    --primary: #6b9bff;
+    --danger: #ff6b6b;
+    --tag-bg: #26324d;
+    --tag-text: #b9ccff;
+}
+
+/* Lyst tema, når brugeren vælger det */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #dddddd;
+    --text: #15171c;
+    --text-muted: #555555;
+    --primary: #1f4fc7;
+    --danger: #b00020;
+    --tag-bg: #e8eefc;
+    --tag-text: #173c99;
+}
+
+
 /* Grundlayout */
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
-    background: #f5f6f8;
-    color: #15171c;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    color: var(--primary);
 }
 
 header nav,
@@ -15,8 +48,8 @@ footer {
 }
 
 header {
-    background: #fff;
-    border-bottom: 1px solid #ddd;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
 }
 
 header nav {
@@ -26,6 +59,20 @@ header nav {
 
 nav a[aria-current="page"] {
     font-weight: 700;
+}
+
+
+/* Søgefelt og filtre over listen */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.toolbar input,
+.toolbar select {
+    flex: 1 1 16rem;
 }
 
 
@@ -46,26 +93,18 @@ nav a[aria-current="page"] {
     color: inherit;
     cursor: pointer;
     padding: 1rem;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
 }
 
 .contact-card:hover,
 .contact-card:focus-visible {
-    border-color: #888;
+    border-color: var(--primary);
 }
 
-/* Låst formular: felterne ligner almindelig tekst */
-.contact-form fieldset:disabled input {
-    border-color: transparent;
-    background: transparent;
-    color: inherit;
-    padding-left: 0;
-}
-
-.contact-card h3 {margin: 0 0 0.25rem;}
-.contact-card p {margin: 0; color: #555;}
+.contact-card h3 { margin: 0 0 0.25rem; }
+.contact-card p { margin: 0; color: var(--text-muted); }
 
 
 /* Dialog */
@@ -74,14 +113,16 @@ nav a[aria-current="page"] {
     border: none;
     border-radius: 8px;
     width: min(28rem, 90vw);
+    background: var(--surface);
+    color: var(--text);
 }
 
-.dialog__content{ padding: 1.5rem;}
-.dialog::backdrop{background: rgb(0 0 0 / 0.4);}
+.dialog__content { padding: 1.5rem; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
 
-/* Formular */
-.contact-form fieldset{
+/* Formular og andre felter */
+.contact-form fieldset {
     border: none;
     padding: 0;
     display: grid;
@@ -94,24 +135,54 @@ nav a[aria-current="page"] {
     font-weight: 600;
 }
 
-.contact-form input {
+.contact-form input,
+.toolbar input,
+.toolbar select {
     font: inherit;
     padding: 0.5rem;
-    border: 1px solid #bbb;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 4px;
 }
 
-.form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
-.form-error{ color: #b00020}
+/* Låst formular: felterne ligner almindelig tekst */
+.contact-form fieldset:disabled input {
+    border-color: transparent;
+    background: transparent;
+    color: inherit;
+    padding-left: 0;
+}
 
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
+.form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.form-error { color: var(--danger); }
+
+
+/* Knapper */
+button {
+    font: inherit;
+    padding: 0.5rem 1rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    border-color: var(--primary);
 }
 
 .danger-button {
     margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
-    color: #b00020;
-    border: 1px solid #e3a9a3;
-    background: #fff;
+    color: var(--danger);
+    border-color: var(--danger);
+    background: transparent;
+}
+
+
+/* Kalender */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
 }
