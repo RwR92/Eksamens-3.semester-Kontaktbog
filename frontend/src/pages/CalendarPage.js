@@ -46,16 +46,20 @@ export function CalendarPage() {
 
         for (let i = 0; i < firstWeekDay; i++) {
             const element = document.createElement("div");
+            element.classList.add("calendar-empty");
+
             calendarGrid.appendChild(element);
         }
 
 
         for (let day = 1; day <= daysInMonth; day++) {
             const element = document.createElement("div");
+            element.classList.add("calendar-day");
             element.textContent = day; 
 
             calendarGrid.appendChild(element);
-    }}
+    }
+}
 
     function renderWeekDays() {
         const weekDays = [
@@ -71,6 +75,7 @@ export function CalendarPage() {
         for (const weekDay of weekDays) {
             const element = document.createElement("div");
             element.textContent = weekDay;
+            element.classList.add("calendar-weekday");
 
             calendarGrid.appendChild(element);
         }
