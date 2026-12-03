@@ -149,6 +149,49 @@ nav a[aria-current="page"] {
     border-radius: 4px;
 }
 
+.form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
+.form-error{ color: #b00020}
+ /*kalender styling */
+
+.calendar{
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+}
+.calendar-day,
+.calendar-empty {
+    min-height: 3rem;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+.calendar-empty{
+    background: #f5f6f8;
+}
+
+.calendar-today {
+    background: #e8efff;
+    border-color: #2356eb;
+    font-weight: 700;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+.calendar-weekday{
+    text-align: center;
+    font-weight: 600;
+    padding: 0.5rem;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;
