@@ -31,6 +31,17 @@ class ContactBookService {
         contactRepository.save(contact);
     }
 
+    void edit(ContactRequest request, Long id){
+        Contact contact = contactRepository.getReferenceById(id);
+
+        contact.updateDetails(
+                request.name(),
+                request.email(),
+                request.phoneNumber(),
+                request.address()
+        );
+    }
+
     void delete(Long id){
         contactRepository.deleteById(id);
     }

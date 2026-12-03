@@ -22,6 +22,12 @@ class ContactBookController {
         contactBookService.create(request);
     }
 
+    @PutMapping("/{id}")
+    // mangler muligvis responseStatus, hvilken? Mangler måske have responseDto
+    void editContact(@RequestBody ContactRequest request, @PathVariable Long id){
+        contactBookService.edit(request, id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deleteContact(@PathVariable Long id){
