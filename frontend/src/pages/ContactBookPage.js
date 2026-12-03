@@ -3,13 +3,20 @@ import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
 import { createContact, getContacts, deleteContact, editContact } from "../services/contacts.js";
+import { getTags, createTag, addTagToContact, removeTagFromContact } from "../services/tags.js";
+import { createTagManager } from "../components/TagManager.js";
+import { createTagSelect } from "../components/TagSelect.js";
+import { createContactTags } from "../components/ContactTags.js";
+
 export function ContactBookPage(){
     setTitle("Kontakter")
     const element = document.createElement("section");
     element.textContent = "Loading...";
 
-    // Alle kontakter fra backend og søgning filtrere i denne liste.
+    // Alle kontakter, tags og valgte tags
     let allContacts = [];
+    let allTags = [];
+    let selectedTagIds = [];
 
     //Søgefelt bygges en gang uden for load, så det beholder fokus og tekst mens listen tegnes om.
     const searchInput = document.createElement("input");
@@ -24,7 +31,7 @@ export function ContactBookPage(){
 
     async function load(){
         try {
-            allContacts = await getContacts();
+            [allContacts, allTags] = await Promise.all([getContacts(), getTags()]);
         } catch (error) {
             element.textContent = `Kunne ikke hente kontakter. ${error.message}`;
             return;
@@ -37,11 +44,27 @@ export function ContactBookPage(){
         addButton.textContent = "+ Tilføj kontakt";
         addButton.addEventListener("click", showNewContact);
 
+        const addTagButton = document.createElement("button");
+        addTagButton.type = "button";
+        addTagButton.textContent = "+ Tilføj tag";
+        addTagButton.addEventListener("click", showTags);
+
         const toolbar = document.createElement("div");
         toolbar.className = "toolbar";
-        toolbar.append(searchInput);
 
-        element.replaceChildren(heading, addButton, toolbar, list);
+        const tagFilter = createTagSelect({
+            tags: allTags,
+            selectedIds: selectedTagIds,
+            placeholder: "Filtrér på tags",
+            onChange(ids) {
+                selectedTagIds = ids;
+                renderList();
+            }
+        });
+
+        toolbar.append(searchInput, tagFilter);
+
+        element.replaceChildren(heading, addButton, addTagButton, toolbar, list);
         renderList();
     }
 
@@ -51,7 +74,7 @@ export function ContactBookPage(){
             return;
         }
 
-        const matches = filterContacts(allContacts, searchInput.value);
+        const matches = filterContacts(allContacts, searchInput.value, selectedTagIds);
 
         if(matches.length === 0){
             list.replaceChildren(createMessage("Ingen kontakter matcher søgningen."));
@@ -66,6 +89,29 @@ export function ContactBookPage(){
         list.replaceChildren(grid);
     }
 
+    // Dialog med formular til nye tags og listen over alle tags
+    function showTags() {
+        openDialog((close) => {
+            const content = document.createElement("div");
+
+            function render() {
+                content.replaceChildren(createTagManager({
+                    tags: allTags,
+                    onClose: close,
+                    async onCreate(name) {
+                        await createTag(name);
+                        allTags = await getTags();
+                        render();      // det nye tag dukker op i listen, og formularen tømmes
+                        load();        // tag-filteret på siden får også det nye tag
+                    }
+                }));
+            }
+
+            render();
+            return content;
+        });
+    }
+
     function showNewContact(){
         openDialog((close) => createContactForm({
             async onSubmit(data){
@@ -77,21 +123,37 @@ export function ContactBookPage(){
         }));
     }
 
+    // Dialog med kontaktens oplysninger og en dropdown til at sætte/fjerne tags
     function showContact(contact){
-        openDialog((close) => createContactForm({
-            contact,
-            onCancel: close,
-            async onDelete(contact){
-                await deleteContact(contact.id);
-                close();
-                load();
-            },
-            async onSubmit(data) {
-                await editContact(data, contact.id);
-                load();
-            }
-        }));
+        openDialog((close) => {
+            const content = document.createElement("div");
 
+            const form = createContactForm({
+                contact,
+                onCancel: close,
+                async onDelete(contact){
+                    await deleteContact(contact.id);
+                    close();
+                    load();
+                },
+                async onSubmit(data) {
+                    await editContact(data, contact.id);
+                    load();
+                }
+            });
+
+            const tags = createContactTags({
+                contact,
+                tags: allTags,
+                async onChange(selectedIds) {
+                    contact = await updateContactTags(contact, selectedIds);
+                    load();            // opdaterer listen bag dialogen
+                }
+            });
+
+            content.append(form, tags);
+            return content;
+        });
     }
     return element;
 }
@@ -99,35 +161,59 @@ export function ContactBookPage(){
 
 
 function createContactCard(contact, onOpen){
-const item = document.createElement("li");
+    const item = document.createElement("li");
 
-const card = document.createElement("button");
-card.type = "button";
-card.className = "contact-card";
-card.addEventListener("click", () => onOpen(contact));
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "contact-card";
+    card.addEventListener("click", () => onOpen(contact));
 
 
-const name = document.createElement("h3");
-name.textContent = contact.name;
+    const name = document.createElement("h3");
+    name.textContent = contact.name;
 
-const phone = document.createElement("p");
-phone.textContent = contact.phoneNumber ||"Intet nummer";
+    const phone = document.createElement("p");
+    phone.textContent = contact.phoneNumber ||"Intet nummer";
 
-card.append(name, phone);
-item.append(card);
-return item;
+    card.append(name, phone);
+    item.append(card);
+    return item;
 }
 
-//Returnerer de kontakter hvis navn eller tag indeholder søgeteksten.
-function filterContacts(contacts, search){
+// Returnerer de kontakter, der matcher søgeteksten OG har alle de valgte tags
+function filterContacts(contacts, search, tagIds) {
     const text = search.trim().toLowerCase();
 
-    if(text === ""){
-        return contacts;
-    }
+    return contacts.filter((contact) => {
+        const tags = contact.tags ?? [];
 
-    return contacts.filter((contact) =>
-    contact.name.toLowerCase().includes(text) || (contact.tags ?? []).some((tag) => tag.name.toLowerCase().includes(text)));
+        const matchesText = text === ""
+            || contact.name.toLowerCase().includes(text)
+            || tags.some((tag) => tag.name.toLowerCase().includes(text));
+
+        const hasAllTags = tagIds.every((id) => tags.some((tag) => tag.id === id));
+
+        return matchesText && hasAllTags;
+    });
+}
+
+// Sammenligner kontaktens nuværende tags med de valgte og sender kun ændringerne.
+// Returnerer kontakten, som backenden ser den efter sidste ændring.
+async function updateContactTags(contact, selectedIds) {
+    const currentIds = (contact.tags ?? []).map((tag) => tag.id);
+    let updated = contact;
+
+    for (const id of selectedIds) {
+        if (!currentIds.includes(id)) {
+            updated = await addTagToContact(contact.id, id);
+        }
+    }
+    for (const id of currentIds) {
+        if (!selectedIds.includes(id)) {
+            updated = await removeTagFromContact(contact.id, id);
+        }
+    }
+    return updated;
 }
 
 function createMessage(text){
