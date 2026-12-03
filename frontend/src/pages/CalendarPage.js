@@ -34,6 +34,12 @@ export function CalendarPage() {
         ).getDate();
     }
 
+    function isToday(day) {
+        return day === today.getDate()
+        && selectedDate.getMonth() === today.getMonth()
+        && selectedDate.getFullYear() === today.getFullYear();
+    }
+
     function getFirstWeekDay() {
         return (selectedDate.getDay() +6) % 7; // JavaScript betragter søndag som ugens første dag, derfor sætter vi 6 til at være søndag, så vi kan få mandag som første dag i ugen
         //konvertere søndag baseret indexing til mandag baseret indexing. (0 = søndag, 1 = mandag, ..., 6 = lørdag)
@@ -46,16 +52,24 @@ export function CalendarPage() {
 
         for (let i = 0; i < firstWeekDay; i++) {
             const element = document.createElement("div");
+            element.classList.add("calendar-empty");
+
             calendarGrid.appendChild(element);
         }
 
 
         for (let day = 1; day <= daysInMonth; day++) {
             const element = document.createElement("div");
+            element.classList.add("calendar-day");
             element.textContent = day; 
 
+            if (isToday(day)) {
+                element.classList.add("calendar-today");
+            }
+
             calendarGrid.appendChild(element);
-    }}
+    }
+}
 
     function renderWeekDays() {
         const weekDays = [
@@ -71,6 +85,7 @@ export function CalendarPage() {
         for (const weekDay of weekDays) {
             const element = document.createElement("div");
             element.textContent = weekDay;
+            element.classList.add("calendar-weekday");
 
             calendarGrid.appendChild(element);
         }
@@ -84,6 +99,10 @@ export function CalendarPage() {
     }
 
     const container = document.createElement("section");
+    container.classList.add("calendar");
+
+    const calendarHeader = document.createElement("div");
+    calendarHeader.classList.add("calendar-header");
 
     const previousButton = document.createElement("button");
     previousButton.textContent = "Sidste måned";
@@ -107,11 +126,15 @@ export function CalendarPage() {
     renderCalendar();
 
     container.append(
+        calendarHeader,
+        calendarGrid);
+    
+    calendarHeader.append(
         previousButton, 
         monthLabel, 
-        nextButton,
-        calendarGrid
+        nextButton
     );
+
 
     return container;
 }
