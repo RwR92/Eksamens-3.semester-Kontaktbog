@@ -152,10 +152,13 @@ nav a[aria-current="page"] {
 .form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
 .form-error{ color: #b00020}
  /*kalender styling */
-
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
 .calendar{
-    background: #fff;
-    border: 1px solid #ddd;
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 1rem;
 }
@@ -163,16 +166,16 @@ nav a[aria-current="page"] {
 .calendar-empty {
     min-height: 3rem;
     padding: 0.5rem;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border);
     border-radius: 4px;
 }
 .calendar-empty{
-    background: #f5f6f8;
+    background: var(--bg);
 }
 
 .calendar-today {
-    background: #e8efff;
-    border-color: #2356eb;
+    background: var(--bg);
+    border-color: var(--primary);
     font-weight: 700;
 }
 
@@ -192,6 +195,8 @@ nav a[aria-current="page"] {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 0.25rem;
+}
+
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;
@@ -227,8 +232,3 @@ button:hover {
 }
 
 
-/* Kalender */
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-}
