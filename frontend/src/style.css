@@ -103,6 +103,21 @@ nav a[aria-current="page"] {
 
 .form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
 .form-error{ color: #b00020}
+ /*kalender styling */
+
+.calendar{
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
 
 .calendar-grid {
     display: grid;

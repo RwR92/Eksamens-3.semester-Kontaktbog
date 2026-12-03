@@ -84,6 +84,10 @@ export function CalendarPage() {
     }
 
     const container = document.createElement("section");
+    container.classList.add("calendar");
+
+    const calendarHeader = document.createElement("div");
+    calendarHeader.classList.add("calendar-header");
 
     const previousButton = document.createElement("button");
     previousButton.textContent = "Sidste måned";
@@ -107,11 +111,15 @@ export function CalendarPage() {
     renderCalendar();
 
     container.append(
+        calendarHeader,
+        calendarGrid);
+    
+    calendarHeader.append(
         previousButton, 
         monthLabel, 
-        nextButton,
-        calendarGrid
+        nextButton
     );
+
 
     return container;
 }
