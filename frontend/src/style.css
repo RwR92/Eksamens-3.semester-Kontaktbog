@@ -104,7 +104,6 @@ nav a[aria-current="page"] {
 .form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
 .form-error{ color: #b00020}
 
-
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
