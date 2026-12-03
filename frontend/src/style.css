@@ -104,15 +104,15 @@ nav a[aria-current="page"] {
 .form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
 .form-error{ color: #b00020}
 
-<<<<<<< HEAD
+
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-=======
+}
+
 .danger-button {
     margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
     color: #b00020;
     border: 1px solid #e3a9a3;
     background: #fff;
->>>>>>> eeccac1ce914a3147880c3c4add3e1e9a441f84e
 }
