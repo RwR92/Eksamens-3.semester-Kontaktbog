@@ -13,18 +13,21 @@
 }
 
 /* Lyst tema, når brugeren vælger det */
-:root[data-theme="light"] {
-    color-scheme: light;
-    --bg: #f5f6f8;
-    --surface: #ffffff;
-    --border: #dddddd;
-    --text: #15171c;
-    --text-muted: #555555;
-    --primary: #1f4fc7;
-    --danger: #b00020;
-    --tag-bg: #e8eefc;
-    --tag-text: #173c99;
+@media (prefers-color-scheme: light){
+    :root {
+        color-scheme: light;
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --border: #dddddd;
+        --text: #15171c;
+        --text-muted: #555555;
+        --primary: #1f4fc7;
+        --danger: #b00020;
+        --tag-bg: #e8eefc;
+        --tag-text: #173c99;
+    }
 }
+
 
 
 /* Grundlayout */
