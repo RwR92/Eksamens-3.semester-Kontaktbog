@@ -121,6 +121,13 @@ nav a[aria-current="page"] {
 .calendar-empty{
     background: #f5f6f8;
 }
+
+.calendar-today {
+    background: #e8efff;
+    border-color: #2356eb;
+    font-weight: 700;
+}
+
 .calendar-header {
     display: flex;
     align-items: center;

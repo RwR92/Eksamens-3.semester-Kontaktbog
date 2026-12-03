@@ -34,6 +34,12 @@ export function CalendarPage() {
         ).getDate();
     }
 
+    function isToday(day) {
+        return day === today.getDate()
+        && selectedDate.getMonth() === today.getMonth()
+        && selectedDate.getFullYear() === today.getFullYear();
+    }
+
     function getFirstWeekDay() {
         return (selectedDate.getDay() +6) % 7; // JavaScript betragter søndag som ugens første dag, derfor sætter vi 6 til at være søndag, så vi kan få mandag som første dag i ugen
         //konvertere søndag baseret indexing til mandag baseret indexing. (0 = søndag, 1 = mandag, ..., 6 = lørdag)
@@ -56,6 +62,10 @@ export function CalendarPage() {
             const element = document.createElement("div");
             element.classList.add("calendar-day");
             element.textContent = day; 
+
+            if (isToday(day)) {
+                element.classList.add("calendar-today");
+            }
 
             calendarGrid.appendChild(element);
     }
