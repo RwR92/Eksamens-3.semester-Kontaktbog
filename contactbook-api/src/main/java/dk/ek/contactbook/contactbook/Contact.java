@@ -81,11 +81,12 @@ class Contact {
         tags.remove(tag);
     }
 
-    // 'Set' for at undgå dubletter.
+    // 'Set' bruges for at undgå dubletter.
     Set<Tag> getTags() {
         return Set.copyOf(tags);
     }
 
+    // Koblingstabel mellem 'contacts' og 'tags', da de har many-to-many relation
     @ManyToMany
     @JoinTable(
             name = "contact_tags",

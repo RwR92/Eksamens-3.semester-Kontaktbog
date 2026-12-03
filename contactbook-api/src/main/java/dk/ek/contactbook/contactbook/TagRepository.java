@@ -9,14 +9,13 @@ import java.util.List;
 
 interface TagRepository extends JpaRepository<Tag, Long> {
 
-    // The list of tags shown to the user, same style as ContactRepository
     List<Tag> findAllByOrderByNameAsc();
 
     // Vigtig fordi metoden dækker over både H2 og MySQL.
     // MySQL er ikke case-sensitiv men det er H2 i Jpa kald
     boolean existsByNameIgnoreCase(String name);
 
-    // contact_tags points at the tag, so the links must be removed before the tag itself
+    // Fjerner links først før tags bliver slettet i contact_tags
     @Modifying
     @Query(value = "DELETE FROM contact_tags WHERE tag_id = :tagId", nativeQuery = true)
     void removeFromAllContacts(@Param("tagId") Long tagId);
