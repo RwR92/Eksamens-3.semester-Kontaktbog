@@ -124,6 +124,9 @@ export function CalendarPage() {
     }
 
     function renderWeek() {
+        const corner = document.createElement("div");
+        calendarGrid.appendChild(corner);
+
         for (let i = 0; i < 7; i++) {
             const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
 
@@ -133,11 +136,24 @@ export function CalendarPage() {
 
             calendarGrid.appendChild(element);
         }
+
+        for (let hour = 0; hour < 24; hour++) {
+            const time = document.createElement("div");
+            time.classList.add("calendar-week-time");
+            time.textContent = `${String(hour).padStart(2, "0")}:00`;
+            calendarGrid.appendChild(time);
+
+            for (let day = 0; day < 7; day++) {
+                const slot = document.createElement("div");
+                slot.classList.add("calendar-week-slot");
+                calendarGrid.appendChild(slot);
+            }
+        }
     }
 
     function renderCalendar() {
         calendarGrid.replaceChildren(); // Rydder kalenderen for tidligere dage
-
+        calendarGrid.classList.toggle("calendar-grid-week", viewMode === "week");
         if (viewMode === "month") {
             renderWeekDays();
             renderDays();
