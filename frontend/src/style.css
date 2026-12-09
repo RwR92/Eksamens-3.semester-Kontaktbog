@@ -185,6 +185,11 @@ nav a[aria-current="page"] {
     justify-content: space-between;
     margin-bottom: 1.5rem;
 }
+
+.calendar-header h2 {
+    flex: 1;
+    text-align: center;
+}
 .calendar-weekday{
     text-align: center;
     font-weight: 600;
@@ -195,6 +200,27 @@ nav a[aria-current="page"] {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 0.25rem;
+}
+
+/* smal tidskolonne + 7 lige brede dage */
+.calendar-grid.calendar-grid-week{
+    grid-template-columns: 4rem repeat(7, 1fr);
+    gap: 0;
+}
+
+/* Tidspunkterne i venstre kolonne */
+.calendar-week-time{
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+/* Én time på én dag */
+.calendar-week-slot {
+    min-height: 2.5rem;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
 }
 
 /* Låst formular: felterne ligner almindelig tekst */
