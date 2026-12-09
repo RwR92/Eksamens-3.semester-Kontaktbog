@@ -1,5 +1,6 @@
 package dk.ek.contactbook.contactbook;
 
+import dk.ek.contactbook.tag.TagResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

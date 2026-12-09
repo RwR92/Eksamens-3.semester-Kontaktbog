@@ -1,5 +1,7 @@
 package dk.ek.contactbook.contactbook;
 
+import dk.ek.contactbook.tag.Tag;
+import dk.ek.contactbook.tag.TagRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

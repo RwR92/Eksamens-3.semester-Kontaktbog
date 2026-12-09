@@ -34,18 +34,18 @@ class ContactBookController {
         contactBookService.delete(id);
     }
 
-    @GetMapping
+    /*@GetMapping
     List<ContactResponse> getAll(){
         return contactBookService.getAll();
+    } */
+
+    @PostMapping("/{contactId}/tags")
+    ContactResponse addTag(@PathVariable Long contactId, @RequestBody AddContactTagRequest request) {
+        return contactBookService.addTag(contactId, request);
     }
 
-    @PostMapping("/{contactId}/tags/{tagId}")
-    ContactResponse addTag(@PathVariable Long contactId, @PathVariable Long tagId) {
-        return contactBookService.addTag(contactId, tagId);
-    }
-
-    @DeleteMapping("/{contactId}/tags/{tagId}")
+    /*@DeleteMapping("/{contactId}/tags/{tagId}")
     ContactResponse removeTag(@PathVariable Long contactId, @PathVariable Long tagId) {
         return contactBookService.removeTag(contactId, tagId);
-    }
+    } */
 }

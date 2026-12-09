@@ -1,5 +1,8 @@
-package dk.ek.contactbook.contactbook;
+package dk.ek.contactbook.tag;
 
+import dk.ek.contactbook.tag.TagRequest;
+import dk.ek.contactbook.tag.TagResponse;
+import dk.ek.contactbook.tag.TagService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +39,11 @@ class TagController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable Long id) {
         tagService.delete(id);
+    }
+
+    @GetMapping("/{id}")
+    TagResponse findById(@PathVariable Long id){
+        return tagService.findById(id);
     }
 
 }
