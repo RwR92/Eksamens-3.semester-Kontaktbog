@@ -1,3 +1,5 @@
+import { openDialog} from "../components/Dialog.js";
+
 function getWeekNumber(date) {
     // Lav en UTC kopi af datoen (år, måned, dato)
     const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -87,6 +89,29 @@ export function CalendarPage() {
         return new Date(today.getFullYear(), today.getMonth(), (today.getDate() - daysSinceMonday));
     }
 
+    function showDay(day){
+        const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(),day);
+
+        openDialog((close) => {
+            const content = document.createElement("div");
+
+            const heading = document.createElement("h2");
+            heading.textContent = date.toLocaleDateString("da-DK", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+            const closeButton = document.createElement("button");
+            closeButton.textContent = "Luk";
+            closeButton.addEventListener("click", close);
+
+            content.append(heading, closeButton);
+
+            return content;
+        });
+    }
     function renderDays() {
         const daysInMonth = getDaysInMonth();
         const firstWeekDay = getFirstWeekDay();
@@ -108,7 +133,9 @@ export function CalendarPage() {
             if (isToday(day)) {
                 element.classList.add("calendar-today");
             }
-
+            element.addEventListener("click", () => {
+                showDay(day);
+            });
             calendarGrid.appendChild(element);
         }
     }

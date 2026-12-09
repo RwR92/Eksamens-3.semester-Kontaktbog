@@ -168,6 +168,7 @@ nav a[aria-current="page"] {
     padding: 0.5rem;
     border: 1px solid var(--border);
     border-radius: 4px;
+    cursor: pointer;
 }
 .calendar-empty{
     background: var(--bg);
