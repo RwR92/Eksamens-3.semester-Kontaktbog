@@ -34,10 +34,10 @@ class ContactBookController {
         contactBookService.delete(id);
     }
 
-    /*@GetMapping
+    @GetMapping
     List<ContactResponse> getAll(){
         return contactBookService.getAll();
-    } */
+    }
 
     @PostMapping("/{contactId}/tags")
     ContactResponse addTag(@PathVariable Long contactId, @RequestBody AddContactTagRequest request) {

@@ -89,7 +89,7 @@ class Contact {
 
     // Koblingstabel mellem 'contacts' og 'tags', da de har many-to-many relation
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "tag_id") // refactor: evt. nullable
+    @JoinColumn(name = "contact_id") // refactor: evt. nullable
     @OrderBy("id")
     private Set<ContactTag> tags = new HashSet<>();
 

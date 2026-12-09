@@ -48,15 +48,16 @@ class ContactBookService {
         contactRepository.deleteById(id);
     }
 
-    /*@Transactional
+    @Transactional
     List<ContactResponse> getAll(){
         List<ContactResponse> responses = new ArrayList<>();
 
         for(Contact contact : contactRepository.findAllByOrderByNameAsc()){
-            responses.add(ContactResponse.from(contact));
+            responses.add(toResponse(contact));
         }
+
         return responses;
-    } */
+    }
 
     ContactResponse addTag(Long contactId, AddContactTagRequest request) {
         Contact contact = findContact(contactId);

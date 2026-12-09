@@ -15,7 +15,7 @@ class TagService implements TagApi{
     private final TagRepository tagRepository;
 
 
-    TagService(TagRepository tagRepository, TagApi tagApi) {
+    TagService(TagRepository tagRepository) {
         this.tagRepository = tagRepository;
     }
 
