@@ -25,7 +25,7 @@ public class ContactBookControllerTest {
     @MockitoBean
     ContactBookService service;
 
-    /*@Test
+    /*@Test nick-refactor: test skal fixes
     void getAll_returnsContactsAsJson() throws Exception{
         when(service.getAll()).thenReturn(List.of(
                 new ContactResponse(1L, "Anna Jensen", "anna@eksempel.dk", "20112233",

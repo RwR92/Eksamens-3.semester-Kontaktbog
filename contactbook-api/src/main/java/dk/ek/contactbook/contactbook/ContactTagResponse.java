@@ -1,6 +1,6 @@
 package dk.ek.contactbook.contactbook;
 
 record ContactTagResponse(
-        Long tagId,
-        String tagName) {
+        Long id,
+        String name) {
 }
