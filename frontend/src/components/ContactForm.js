@@ -9,7 +9,7 @@ const FIELDS = [
     {name: "address", label: "Adresse", type: "text", autocomplete: "street-address"}
 ];
 
-export function createContactForm({contact = null, onSubmit, onCancel, onDelete}) {
+export function createContactForm({contact = null, onSubmit, onCancel, onDelete, onEdit}) {
     const isNew = contact === null;
 
     const form = document.createElement("form");
@@ -63,7 +63,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete}
 
         saveButton.hidden = false;
         saveButton.textContent = "Gem";
-
+        onEdit?.();
 
 
     })
