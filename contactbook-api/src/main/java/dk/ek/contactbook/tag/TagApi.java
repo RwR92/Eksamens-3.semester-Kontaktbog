@@ -1,6 +1,6 @@
 package dk.ek.contactbook.tag;
 
-// Implemented by:
+// Implemented by: TagService
 
 import java.util.Collection;
 import java.util.Map;
