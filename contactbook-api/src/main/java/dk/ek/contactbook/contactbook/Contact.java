@@ -78,8 +78,8 @@ class Contact {
         tags.add(new ContactTag(id));
     }
 
-    void removeTag(ContactTag tag) {
-        tags.remove(tag);
+    void removeTag(Long id) {
+        tags.removeIf(tag -> tag.getTagId().equals(id));
     }
 
     // 'Set' bruges for at undgå dubletter.

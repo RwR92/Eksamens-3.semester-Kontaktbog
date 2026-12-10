@@ -6,10 +6,7 @@ import dk.ek.contactbook.tag.TagInfo;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Transactional
@@ -62,11 +59,17 @@ class ContactBookService {
     ContactResponse addTag(Long contactId, AddContactTagRequest request) {
         Contact contact = findContact(contactId);
 
-        // refactor: Should throw exception if not found
+        // nick-refactor: Should throw exception if not found
         TagInfo tag = tagApi.getTag(request.tagId());
 
         contact.addTag(tag.id());
         //return ContactResponse.from(contact);
+        return toResponse(contact);
+    }
+
+    ContactResponse removeTag(Long contactId, Long tagId){
+        Contact contact = findContact(contactId);
+        contact.removeTag(tagId);
         return toResponse(contact);
     }
 

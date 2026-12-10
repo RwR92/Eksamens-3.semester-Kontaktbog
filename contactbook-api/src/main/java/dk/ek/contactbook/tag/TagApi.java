@@ -10,4 +10,5 @@ public interface TagApi {
     TagInfo getTag(Long tagId);
 
     Map<Long, TagInfo> findTags(Collection<Long> tagIds);
+
 }

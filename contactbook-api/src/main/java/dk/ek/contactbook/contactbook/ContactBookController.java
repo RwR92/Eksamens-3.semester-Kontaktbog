@@ -44,8 +44,8 @@ class ContactBookController {
         return contactBookService.addTag(contactId, request);
     }
 
-    /*@DeleteMapping("/{contactId}/tags/{tagId}")
+    @DeleteMapping("/{contactId}/tags/{tagId}")
     ContactResponse removeTag(@PathVariable Long contactId, @PathVariable Long tagId) {
         return contactBookService.removeTag(contactId, tagId);
-    } */
+    }
 }
