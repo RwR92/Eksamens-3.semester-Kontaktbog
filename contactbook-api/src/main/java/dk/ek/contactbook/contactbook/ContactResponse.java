@@ -9,6 +9,10 @@ record ContactResponse(Long id, String name, String email, String phoneNumber, S
         List<TagResponse> tags = contact.getTags().stream().
                 map(TagResponse::from).sorted(Comparator.comparing(TagResponse::name)).toList();
 
+        String photoUrl = contact.getPhotoFileName() == null
+                ? null
+                : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
+
         return new ContactResponse(contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(), contact.getAddress(), tags);
     }
 }

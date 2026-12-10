@@ -53,6 +53,18 @@ class Contact {
         return value.trim();
     }
 
+    // Filnavnet på kontaktens billede i uploads-mappen. null = intet billede.
+    // Ét felt = kun ét billede pr. kontakt.
+    private String photoFileName;
+
+    void changePhoto(String photoFileName) {
+        this.photoFileName = photoFileName;
+    }
+
+    String getPhotoFileName() {
+        return photoFileName;
+    }
+
     public Long getId() {
         return id;
     }

@@ -1,9 +1,11 @@
 package dk.ek.contactbook.contactbook;
 
 import dk.ek.contactbook.common.exception.NotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.core.io.Resource;
 import org.hibernate.loader.ast.internal.CollectionLoaderNamedQuery;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,10 +17,12 @@ class ContactBookService {
 
     private final ContactRepository contactRepository;
     private final TagRepository tagRepository;
+    private final PhotoStorage photoStorage;
 
-    ContactBookService(ContactRepository contactRepository, TagRepository tagRepository) {
+    ContactBookService(ContactRepository contactRepository, TagRepository tagRepository, PhotoStorage photoStorage) {
         this.contactRepository = contactRepository;
         this.tagRepository = tagRepository;
+        this.photoStorage = photoStorage;
     }
 
     void create(ContactRequest request){
@@ -54,6 +58,28 @@ class ContactBookService {
             responses.add(ContactResponse.from(contact));
         }
         return responses;
+    }
+
+    // Gemmer det nye billede og sletter det gamle, så kontakten kun har ét
+    ContactResponse uploadPhoto(Long contactId, MultipartFile file) {
+        Contact contact = findContact(contactId);
+        String oldFile = contact.getPhotoFileName();
+
+        contact.changePhoto(photoStorage.store(contactId, file));
+
+        if (oldFile != null) {
+            photoStorage.delete(oldFile);
+        }
+        return ContactResponse.from(contact);
+    }
+
+    @Transactional(readOnly = true)
+    Resource getPhoto(Long contactId) {
+        Contact contact = findContact(contactId);
+        if (contact.getPhotoFileName() == null) {
+            throw new NotFoundException("Kontakten har intet billede");
+        }
+        return photoStorage.load(contact.getPhotoFileName());
     }
 
     ContactResponse addTag(Long contactId, Long tagId) {
