@@ -1,5 +1,10 @@
 package dk.ek.contactbook.event;
 
-public class EventRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+
+
+interface EventRepository extends JpaRepository<Event, Long>  {
+
     
 }

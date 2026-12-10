@@ -1,44 +1,50 @@
 package dk.ek.contactbook.event;
 
-import org.w3c.dom.events.Event;
+import java.time.LocalDateTime;
 
-@ExtendsWith("MockitoExtension.class")
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
 class EventServiceTest {
     @Mock
     private EventRepository eventRepository;
-    
+
     @InjectMocks
     private EventService eventService;
-    
+
     @Test
     void shouldCreateEvent() {
         // arrange
-    EventRequest eventRequest = new eventRequest(
-        "Fødselsdag", 
-        "Peter's fødselsdag",
-        LocalDateTime.of(2024, 6, 15, 18, 0),
-        LocalDateTime.of(2026, 12, 15, 18, 0)
-    );
-    
-    Event savedEvent = new Event(
-        request.title(),
-        request.description(),
-        request.startTime(),
-        request.endTime()
-     ); 
+        EventRequest eventRequest = new EventRequest(
+                "Fødselsdag",
+                "Peter's fødselsdag",
+                LocalDateTime.of(2026, 12, 15, 14, 0),
+                LocalDateTime.of(2026, 12, 15, 18, 0));
+
+        Event savedEvent = new Event(
+                eventRequest.title(),
+                eventRequest.description(),
+                eventRequest.startTime(),
+                eventRequest.endTime());
         when(eventRepository.save(any(Event.class)))
-        .thenReturn(savedEvent);
-     
-        
-        // Act 
-    EventResponse result = eventService.createEvent(eventRequest);   
+                .thenReturn(savedEvent);
+
+        // Act
+        EventResponse result = eventService.createEvent(eventRequest);
         // Assert
-    assertNotNull(result);
-    assertEquals(savedEvent.title(), result.title());
-    assertEquals(savedEvent.description(), result.description());
-    assertEquals(savedEvent.startTime(), result.startTime());
-    assertEquals(savedEvent.endTime(), result.endTime());
-    
-    verify(eventRepository).save(any(Event.class));
+        assertNotNull(result);
+        assertEquals(eventRequest.title(), result.title());
+        assertEquals(eventRequest.description(), result.description());
+        assertEquals(eventRequest.startTime(), result.startTime());
+        assertEquals(eventRequest.endTime(), result.endTime());
+
+        verify(eventRepository).save(any(Event.class));
     }
 }
