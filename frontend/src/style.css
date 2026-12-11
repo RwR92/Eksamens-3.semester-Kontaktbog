@@ -311,7 +311,7 @@ button:hover {
 }
 
 .danger-button {
-    /* margin-left: auto;*/   /* skub den ud til højre, væk fra "Luk" */
+    margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
     color: var(--danger);
     border-color: var(--danger);
     background: transparent;
