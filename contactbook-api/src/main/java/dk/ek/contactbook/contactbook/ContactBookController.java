@@ -1,7 +1,12 @@
 package dk.ek.contactbook.contactbook;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
 
 import java.util.List;
 
@@ -22,6 +27,20 @@ class ContactBookController {
         contactBookService.create(request);
     }
 
+    // Modtager billedet. "file" skal matche navnet, frontenden sender filen under
+    @PostMapping("/{contactId}/photo")
+    ContactResponse uploadPhoto(@PathVariable Long contactId, @RequestParam("file") MultipartFile file) {
+        return contactBookService.uploadPhoto(contactId, file);
+    }
+
+    // Sender selve billedfilen til browseren, fx til <img src="/api/contact-book/5/photo">
+    @GetMapping("/{contactId}/photo")
+    ResponseEntity<Resource> getPhoto(@PathVariable Long contactId) {
+        Resource photo = contactBookService.getPhoto(contactId);
+        MediaType type = photo.getFilename().endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(type).body(photo);
+    }
+
     @PutMapping("/{id}")
     // mangler muligvis responseStatus, hvilken? Mangler måske have responseDto
     void editContact(@RequestBody ContactRequest request, @PathVariable Long id){
@@ -40,7 +59,7 @@ class ContactBookController {
     }
 
     @PostMapping("/{contactId}/tags")
-    ContactResponse addTag(@PathVariable Long contactId, @RequestBody AddContactTagRequest request) {
+    ContactResponse addTag(@PathVariable Long contactId, @Valid @RequestBody AddContactTagRequest request) {
         return contactBookService.addTag(contactId, request);
     }
 
