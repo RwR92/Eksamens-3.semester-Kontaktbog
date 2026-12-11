@@ -16,8 +16,8 @@ export function renameTag(tagId, name) {
 }
 
 // Sletter tagget og fjerner det fra alle kontakter
-export function deleteTag(tagId) {
-    return sendJSON("DELETE", `${BASE_URL}/${tagId}`);
+export function deleteTag(id) {
+    return sendJSON("DELETE", `${BASE_URL}/${id}`);
 }
 
 export function addTagToContact(contactId, tagId) {

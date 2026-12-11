@@ -3,7 +3,7 @@ import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
 import { createContact, getContacts, deleteContact, editContact } from "../services/contacts.js";
-import { getTags, createTag, addTagToContact, removeTagFromContact } from "../services/tags.js";
+import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag } from "../services/tags.js";
 import { createTagManager } from "../components/TagManager.js";
 import { createTagSelect } from "../components/TagSelect.js";
 import { createContactTags } from "../components/ContactTags.js";
@@ -46,7 +46,7 @@ export function ContactBookPage(){
 
         const addTagButton = document.createElement("button");
         addTagButton.type = "button";
-        addTagButton.textContent = "+ Tilføj tag";
+        addTagButton.textContent = "+ Tag-menu";
         addTagButton.addEventListener("click", showTags);
 
         const toolbar = document.createElement("div");
@@ -98,6 +98,12 @@ export function ContactBookPage(){
                 content.replaceChildren(createTagManager({
                     tags: allTags,
                     onClose: close,
+                    async onDelete(id){
+                        await deleteTag(id);
+                        allTags = await getTags();
+                        render();
+                        load();
+                    },
                     async onCreate(name) {
                         await createTag(name);
                         allTags = await getTags();

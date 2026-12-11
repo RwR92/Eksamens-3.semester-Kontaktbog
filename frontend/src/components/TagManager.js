@@ -1,6 +1,6 @@
 // Indholdet i "Tilføj tag"-dialogen: en formular til nye tags og en liste over alle tags.
 // Kalder aldrig API'et: siden opretter tagget via onCreate.
-export function createTagManager({ tags, onCreate, onClose }) {
+export function createTagManager({ tags, onCreate, onClose, onDelete }) {
     const section = document.createElement("div");
     section.className = "tag-manager";
 
@@ -60,8 +60,19 @@ export function createTagManager({ tags, onCreate, onClose }) {
         list = document.createElement("ul");
         list.className = "tag-list";
         for (const tag of tags) {
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Slet";
+            deleteBtn.addEventListener("click", async (event) => {
+                event.preventDefault();
+                try{
+                    await onDelete(tag.id);
+                } catch (e) {
+                    console.log(e); // nick-refactor: bedre error handling.
+                }
+            })
             const item = document.createElement("li");
             item.textContent = tag.name;
+            item.append(deleteBtn);
             list.append(item);
         }
     }
