@@ -2,7 +2,7 @@ package dk.ek.contactbook.contactbook;
 
 import dk.ek.contactbook.common.exception.NotFoundException;
 import jakarta.transaction.Transactional;
-import org.hibernate.loader.ast.internal.CollectionLoaderNamedQuery;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
