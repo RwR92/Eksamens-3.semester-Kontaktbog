@@ -3,6 +3,14 @@ export function showToast(message, type){
     toast.classList.add("toast", `toast--${type}`);
     toast.textContent = message;
 
+    if(type !== "error"){
+        setTimeout(() => toast.remove(), 4000);
+    } else{
+        toast.title = "Klik for at lukke";
+    }
+
+    toast.addEventListener("click", () => toast.remove());
+
     getContainer().append(toast);
 }
 
