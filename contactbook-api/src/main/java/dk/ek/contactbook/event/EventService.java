@@ -1,6 +1,8 @@
 package dk.ek.contactbook.event;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
@@ -9,7 +11,7 @@ import java.time.LocalDate;
 
 
 @Service
-class EventService {
+class EventService implements EventApi {
 
     
     private final EventRepository eventRepository;
@@ -50,7 +52,33 @@ class EventService {
                 Event.getEndTime());    
     }
     
-    List<EventResponse> getEventsForMonth(YearMonth month){
+    
+    
+    List<EventInfo> getEventsForPeriod(
+        LocalDateTime periodStart,
+        LocalDateTime periodEnd){
+            return eventRepository
+            .findByStartTimeBeforeAndEndTimeAfter(
+                periodEnd, periodStart)
+                .stream()
+                .map(this::toInfo)
+                .toList();
+        }
+        
+        private EventInfo toInfo(Event event) {
+            return new EventInfo(
+                event.getId(),
+                event.getTitle(),
+                event.getDescription(),
+                event.getStartTime(),
+                event.getEndTime()
+            );
+        }
+        
+        // Eksponerede metoder
+    @Override
+    @Transactional(readOnly=true)
+    public List<EventInfo> getEventsForMonth(YearMonth month){
         
         LocalDateTime periodStart = month.atDay(1).atStartOfDay();
         LocalDateTime periodEnd = month.plusMonths(1).atDay(1).atStartOfDay();
@@ -59,7 +87,9 @@ class EventService {
         
     }
     
-    List<EventResponse> getEventsForWeek(LocalDate date){
+    @Override
+    @Transactional(readOnly=true)
+    public List<EventInfo> getEventsForWeek(LocalDate date){
         LocalDateTime periodStart = date
         .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         .atStartOfDay();
@@ -69,22 +99,14 @@ class EventService {
         return getEventsForPeriod(periodStart, periodEnd);
     }
     
-    List<EventResponse> getEventsForDay(LocalDate date){
+    @Override
+    @Transactional(readOnly=true)
+    public List<EventInfo> getEventsForDay(LocalDate date){
         LocalDateTime periodStart = date.atStartOfDay();
         LocalDateTime periodEnd = periodStart.plusDays(1);
         
         return getEventsForPeriod(periodStart, periodEnd);
     }
     
-    List<EventResponse> getEventsForPeriod(
-        LocalDateTime periodStart,
-        LocalDateTime periodEnd){
-            return eventRepository
-            .findByStartTimeBeforeAndEndTimeAfter(
-                periodEnd, periodStart)
-                .stream()
-                .map(this::toResponse)
-                .toList();
-        }
     
 }

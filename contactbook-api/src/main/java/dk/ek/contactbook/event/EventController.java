@@ -22,7 +22,7 @@ class EventController {
     }
     
     @GetMapping("/month")
-    List<EventResponse> getEventsForMonth(
+    List<EventInfo> getEventsForMonth(
         @RequestParam("year") int year,
         @RequestParam("month") int month){
             
@@ -30,13 +30,13 @@ class EventController {
                 YearMonth.of(year, month));
         }
     @GetMapping("/week")
-    List<EventResponse> getEventsForMonth(
+    List<EventInfo> getEventsForWeek(
         @RequestParam("date") LocalDate date){
             return eventService.getEventsForWeek(date);
         }
         
     @GetMapping("/day")
-    List<EventResponse> getEventsForDay(
+    List<EventInfo> getEventsForDay(
         @RequestParam("date") LocalDate date){
             return eventService.getEventsForDay(date);
         }

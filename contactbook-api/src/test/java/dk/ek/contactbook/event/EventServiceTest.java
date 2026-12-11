@@ -174,7 +174,7 @@ class EventServiceTest {
                         periodEnd, periodStart))
                         .thenReturn(List.of(event1, event2));
                 //act
-                List<EventResponse> result =
+                List<EventInfo> result =
                          eventService.getEventsForMonth(YearMonth.of(2026, 12));
                 
                 
