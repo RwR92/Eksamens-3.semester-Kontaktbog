@@ -214,9 +214,31 @@ export function CalendarPage() {
         for(let day = 0; day < 7; day++){
             const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + day);
             for(const event of eventsOnDay(events, date)){
-                console.log(day, event.title);
+                placeEvent(event,date,day);
             }
         }
+    }
+
+    function placeEvent(event, date, day){
+        const start = new Date(event.startTime);
+        const end = new Date(event.endTime);
+        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+
+        // Start før i dag: fra 00:00. Ellers fra den time, den starter i.
+        const startHour = start < dayStart ? 0 : start.getHours();
+
+        // Slut efter i dag: til 24:00. Ellers til og med den time, den slutter i.
+        let endHour = end >= dayEnd ? 24 : end.getHours() + (end.getMinutes() > 0 ? 1 : 0);
+        endHour = Math.max(endHour, startHour + 1); // mindst én time høj
+
+        const element = document.createElement("div");
+        element.classList.add("calendar-week-event");
+        element.textContent = event.title;
+        element.style.gridColumn = String(day + 2);
+        element.style.gridRow = `${startHour + 2} / ${endHour + 2}`;
+
+        calendarGrid.appendChild(element);
     }
 
     function renderCalendar() {
