@@ -46,7 +46,7 @@ export function ContactBookPage(){
 
         const addTagButton = document.createElement("button");
         addTagButton.type = "button";
-        addTagButton.textContent = "+ Tag-menu";
+        addTagButton.textContent = "Tag-menu";
         addTagButton.addEventListener("click", showTags);
 
         const toolbar = document.createElement("div");
