@@ -1,6 +1,6 @@
 // Indholdet i "Tilføj tag"-dialogen: en formular til nye tags og en liste over alle tags.
 // Kalder aldrig API'et: siden opretter tagget via onCreate.
-export function createTagManager({ tags, onCreate, onClose, onDelete }) {
+export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) {
     const section = document.createElement("div");
     section.className = "tag-manager";
 
@@ -60,6 +60,27 @@ export function createTagManager({ tags, onCreate, onClose, onDelete }) {
         list = document.createElement("ul");
         list.className = "tag-list";
         for (const tag of tags) {
+            const submitEditBtn = document.createElement("button");
+            submitEditBtn.type = "submit";
+            submitEditBtn.textContent = "Bekræft";
+            submitEditBtn.hidden = true;
+            const editBtn = document.createElement("button");
+            editBtn.textContent = "Redigér";
+            editBtn.addEventListener("click", async (event ) => {
+                event.preventDefault();
+                itemName.disabled = false;
+                editBtn.hidden = true;
+                submitEditBtn.hidden = false;
+                tagForm.addEventListener("submit", async (event ) =>{
+                    event.preventDefault();
+                    console.log("Hej"+itemName.value.trim());
+                    try{
+                        await onEdit(tag.id, itemName.value.trim())
+                    } catch (e){
+                        console.log(e); // nick-refactor: bedre error handling.
+                    }
+                })
+            })
             const deleteBtn = document.createElement("button");
             deleteBtn.textContent = "Slet";
             deleteBtn.addEventListener("click", async (event) => {
@@ -70,9 +91,15 @@ export function createTagManager({ tags, onCreate, onClose, onDelete }) {
                     console.log(e); // nick-refactor: bedre error handling.
                 }
             })
+
             const item = document.createElement("li");
-            item.textContent = tag.name;
-            item.append(deleteBtn);
+            const tagForm = document.createElement("form");
+            const itemName = document.createElement("input");
+            itemName.value = tag.name;
+            itemName.disabled = true;
+            tagForm.append(itemName, submitEditBtn, editBtn, deleteBtn);
+            item.append(tagForm)
+            //item.append(editBtn, deleteBtn);
             list.append(item);
         }
     }

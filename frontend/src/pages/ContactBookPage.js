@@ -4,7 +4,7 @@ import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
 import { createContact, getContacts, deleteContact, editContact } from "../services/contacts.js";
-import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag } from "../services/tags.js";
+import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag, renameTag } from "../services/tags.js";
 import { createTagManager } from "../components/TagManager.js";
 import { createTagSelect } from "../components/TagSelect.js";
 import { createContactTags } from "../components/ContactTags.js";
@@ -90,7 +90,7 @@ export function ContactBookPage(){
         list.replaceChildren(grid);
     }
 
-    // Dialog med formular til nye tags og listen over alle tags
+    // Dialog med formular til opretning, sletning og listen over alle tags
     function showTags() {
         openDialog((close) => {
             const content = document.createElement("div");
@@ -101,8 +101,9 @@ export function ContactBookPage(){
                     onClose: close,
                     async onDelete(id){
                         await deleteTag(id);
+                        showToast(`Tagget '${name}' er slettet`, "success");
                         allTags = await getTags();
-                        render();
+                        render(); // listen opdateres uden det slettede tag
                         load();
                     },
                     async onCreate(name) {
@@ -111,6 +112,13 @@ export function ContactBookPage(){
                         allTags = await getTags();
                         render();      // det nye tag dukker op i listen, og formularen tømmes
                         load();        // tag-filteret på siden får også det nye tag
+                    },
+                    async onEdit(id, name){
+                        await renameTag(id, name);
+                        showToast(`Taggets navn er ændret til '${name}`, "success");
+                        allTags = await getTags();
+                        render();
+                        load();
                     }
                 }));
             }
