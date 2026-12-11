@@ -23,22 +23,8 @@ class ContactBookController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    void createContact(@RequestBody ContactRequest request){
-        contactBookService.create(request);
-    }
-
-    // Modtager billedet. "file" skal matche navnet, frontenden sender filen under
-    @PostMapping("/{contactId}/photo")
-    ContactResponse uploadPhoto(@PathVariable Long contactId, @RequestParam("file") MultipartFile file) {
-        return contactBookService.uploadPhoto(contactId, file);
-    }
-
-    // Sender selve billedfilen til browseren, fx til <img src="/api/contact-book/5/photo">
-    @GetMapping("/{contactId}/photo")
-    ResponseEntity<Resource> getPhoto(@PathVariable Long contactId) {
-        Resource photo = contactBookService.getPhoto(contactId);
-        MediaType type = photo.getFilename().endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
-        return ResponseEntity.ok().contentType(type).body(photo);
+    ContactResponse createContact(@RequestBody ContactRequest request){
+        return contactBookService.create(request);
     }
 
     @PutMapping("/{id}")
@@ -66,5 +52,24 @@ class ContactBookController {
     @DeleteMapping("/{contactId}/tags/{tagId}")
     ContactResponse removeTag(@PathVariable Long contactId, @PathVariable Long tagId) {
         return contactBookService.removeTag(contactId, tagId);
+    }
+
+    // Modtager billedet. "file" skal matche navnet, frontenden sender filen under
+    @PostMapping("/{contactId}/photo")
+    ContactResponse uploadPhoto(@PathVariable Long contactId, @RequestParam("file") MultipartFile file) {
+        return contactBookService.uploadPhoto(contactId, file);
+    }
+
+    // Sender selve billedfilen til browseren, fx til <img src="/api/contact-book/5/photo">
+    @GetMapping("/{contactId}/photo")
+    ResponseEntity<Resource> getPhoto(@PathVariable Long contactId) {
+        Resource photo = contactBookService.getPhoto(contactId);
+        MediaType type = photo.getFilename().endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(type).body(photo);
+    }
+
+    @DeleteMapping("/{contactId}/photo")
+    ContactResponse removePhoto(@PathVariable Long contactId) {
+        return contactBookService.removePhoto(contactId);
     }
 }

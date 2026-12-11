@@ -5,7 +5,7 @@ import dk.ek.contactbook.tag.TagInfo;
 
 import java.util.*;
                                                                                             //refactor: "tags" burde måske være Set i stedet for list
-record ContactResponse(Long id, String name, String email, String phoneNumber, String address, List<ContactTagResponse> tags, String photoURL) {
+record ContactResponse(Long id, String name, String email, String phoneNumber, String address, List<ContactTagResponse> tags, String photoUrl) {
 
     /*static ContactResponse from(Contact contact){
         List<TagResponse> tags = contact.getTags().stream().
