@@ -3,5 +3,17 @@ export function showToast(message, type){
     toast.classList.add("toast", `toast--${type}`);
     toast.textContent = message;
 
-    document.body.append(toast);
+    getContainer().append(toast);
+}
+
+function getContainer(){
+    let container = document.querySelector(".toast-container");
+
+    if(!container){
+        container = document.createElement("div");
+        container.className = "toast-container";
+        document.body.append(container);
+    }
+
+    return container;
 }
