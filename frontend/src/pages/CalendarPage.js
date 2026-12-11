@@ -1,4 +1,6 @@
-import { openDialog} from "../components/Dialog.js";
+import {getEventsForMonth, getEventsForWeek} from "../services/events.js";
+import {showToast} from "../components/Toast.js";
+import {openDialog} from "../components/Dialog.js";
 
 function getWeekNumber(date) {
     // Lav en UTC kopi af datoen (år, måned, dato)
@@ -89,8 +91,17 @@ export function CalendarPage() {
         return new Date(today.getFullYear(), today.getMonth(), (today.getDate() - daysSinceMonday));
     }
 
-    function showDay(day){
-        const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(),day);
+    async function showDay(day) {
+        const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day);
+
+        let events;
+        try {
+            const monthEvents = await getEventsForMonth(selectedDate.getFullYear(), selectedDate.getMonth() + 1);
+            events = eventsOnDay(monthEvents, date);
+        } catch (e) {
+            showToast(`Kunne ikke hente begivenheder. ${e.message} (HTTP ${e.status})`, "error");
+            return;
+        }
 
         openDialog((close) => {
             const content = document.createElement("div");
@@ -103,15 +114,28 @@ export function CalendarPage() {
                 year: "numeric"
             });
 
+            let list;
+            if (events.length === 0) {
+                list = document.createElement("p");
+                list.textContent = "Ingen begivenheder";
+            } else {
+                list = document.createElement("ul");
+                for (const event of events) {
+                    const item = document.createElement("li");
+                    item.textContent = `${formatTime(event.startTime)}–${formatTime(event.endTime)} ${event.title}`;
+                    list.append(item);
+                }
+            }
             const closeButton = document.createElement("button");
             closeButton.textContent = "Luk";
             closeButton.addEventListener("click", close);
 
-            content.append(heading, closeButton);
+            content.append(heading, list, closeButton);
 
             return content;
         });
     }
+
     function renderDays() {
         const daysInMonth = getDaysInMonth();
         const firstWeekDay = getFirstWeekDay();
@@ -150,10 +174,9 @@ export function CalendarPage() {
         }
     }
 
-    function renderWeek() {
+    async function renderWeek() {
         const corner = document.createElement("div");
         calendarGrid.appendChild(corner);
-
         for (let i = 0; i < 7; i++) {
             const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
 
@@ -167,15 +190,55 @@ export function CalendarPage() {
         for (let hour = 0; hour < 24; hour++) {
             const time = document.createElement("div");
             time.classList.add("calendar-week-time");
+            time.style.gridColumn = "1";
+            time.style.gridRow = String(hour + 2);
             time.textContent = `${String(hour).padStart(2, "0")}:00`;
             calendarGrid.appendChild(time);
 
             for (let day = 0; day < 7; day++) {
                 const slot = document.createElement("div");
                 slot.classList.add("calendar-week-slot");
+                slot.style.gridColumn = String(day + 2);
+                slot.style.gridRow = String(hour + 2);
                 calendarGrid.appendChild(slot);
             }
         }
+        let events;
+        try {
+            events = await getEventsForWeek(toDateParam(weekStart));
+        } catch (e) {
+            showToast(`Kunne ikke hente begivenheder. ${e.message} (HTTP ${e.status})`, "error");
+            return;
+        }
+
+        for(let day = 0; day < 7; day++){
+            const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + day);
+            for(const event of eventsOnDay(events, date)){
+                placeEvent(event,date,day);
+            }
+        }
+    }
+
+    function placeEvent(event, date, day){
+        const start = new Date(event.startTime);
+        const end = new Date(event.endTime);
+        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+
+        // Start før i dag: fra 00:00. Ellers fra den time, den starter i.
+        const startHour = start < dayStart ? 0 : start.getHours();
+
+        // Slut efter i dag: til 24:00. Ellers til og med den time, den slutter i.
+        let endHour = end >= dayEnd ? 24 : end.getHours() + (end.getMinutes() > 0 ? 1 : 0);
+        endHour = Math.max(endHour, startHour + 1); // mindst én time høj
+
+        const element = document.createElement("div");
+        element.classList.add("calendar-week-event");
+        element.textContent = event.title;
+        element.style.gridColumn = String(day + 2);
+        element.style.gridRow = `${startHour + 2} / ${endHour + 2}`;
+
+        calendarGrid.appendChild(element);
     }
 
     function renderCalendar() {
@@ -240,4 +303,26 @@ export function CalendarPage() {
 
 
     return container;
+}
+
+// Returnerer de begivenheder der overlapper dagen. også dem over midnat.
+function eventsOnDay(events, date) {
+    const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+
+    return events.filter((event) =>
+        new Date(event.startTime) < dayEnd && new Date(event.endTime) > dayStart);
+}
+
+// Laver "2026-12-11T10:00:00" om til "10:00".
+function formatTime(dateText) {
+    return new Date(dateText).toLocaleTimeString("da-DK", {hour: "2-digit", minute: "2-digit"});
+}
+
+// Laver en dato om til "2026-12-07" i lokal tid
+function toDateParam(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
 }
