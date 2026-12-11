@@ -3,8 +3,10 @@ package dk.ek.contactbook.contactbook;
 import dk.ek.contactbook.common.exception.NotFoundException;
 import dk.ek.contactbook.tag.TagApi;
 import dk.ek.contactbook.tag.TagInfo;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 
@@ -14,9 +16,11 @@ class ContactBookService {
 
     private final ContactRepository contactRepository;
     private final TagApi tagApi;
+    private final PhotoStorage photoStorage;
 
-    ContactBookService(ContactRepository contactRepository, TagApi tagApi) {
+    ContactBookService(ContactRepository contactRepository, TagApi tagApi, PhotoStorage photoStorage) {
         this.contactRepository = contactRepository;
+        this.photoStorage = photoStorage;
         this.tagApi = tagApi;
     }
 
@@ -42,10 +46,15 @@ class ContactBookService {
     }
 
     void delete(Long id){
-        contactRepository.deleteById(id);
+        Contact contact = findContact(id);
+        if (contact.getPhotoFileName() != null) {
+            photoStorage.delete(contact.getPhotoFileName());
+        }
+
+        contactRepository.delete(contact);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     List<ContactResponse> getAll(){
         List<ContactResponse> responses = new ArrayList<>();
 
@@ -100,6 +109,28 @@ class ContactBookService {
         return result.get();
     } */
 
+    // Gemmer det nye billede og sletter det gamle, så kontakten kun har ét
+    ContactResponse uploadPhoto(Long contactId, MultipartFile file) {
+        Contact contact = findContact(contactId);
+        String oldFile = contact.getPhotoFileName();
+
+        contact.changePhoto(photoStorage.store(contactId, file));
+
+        if (oldFile != null) {
+            photoStorage.delete(oldFile);
+        }
+        return toResponse(contact);
+    }
+
+    @Transactional(readOnly = true)
+    Resource getPhoto(Long contactId) {
+        Contact contact = findContact(contactId);
+        if (contact.getPhotoFileName() == null) {
+            throw new NotFoundException("Kontakten har intet billede");
+        }
+        return photoStorage.load(contact.getPhotoFileName());
+    }
+
     // refactor: Burde måske laves en mapperklasse, evt. også handling af andre dele, se Osmans "toResponse"
     private ContactResponse toResponse(Contact contact){
         //return new ContactResponse(contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(), contact.getAddress(), contact.getTags())
@@ -119,7 +150,14 @@ class ContactBookService {
             contactTagResponseList.add(new ContactTagResponse(
                     contactTag.getTagId(), tagInfo.name()));
         }
+        // URL'en til billedet, eller null hvis kontakten intet har.
+        // ?v=... gør URL'en ny ved hvert nyt billede, så browseren ikke viser det gamle fra cache.
+        String photoUrl = contact.getPhotoFileName() == null
+                ? null
+                : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
+
         return new ContactResponse(
-                contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(), contact.getAddress(), contactTagResponseList);
+                contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(),
+                contact.getAddress(), contactTagResponseList, photoUrl);
     }
 }
