@@ -54,6 +54,18 @@ class Contact {
         return value.trim();
     }
 
+    // Filnavnet på kontaktens billede i uploads-mappen. null = intet billede.
+    // Ét felt = kun ét billede pr. kontakt.
+    private String photoFileName;
+
+    void changePhoto(String photoFileName) {
+        this.photoFileName = photoFileName;
+    }
+
+    String getPhotoFileName() {
+        return photoFileName;
+    }
+
     public Long getId() {
         return id;
     }
@@ -74,8 +86,12 @@ class Contact {
         return address;
     }
 
-    void addTag(Long id) {
-        tags.add(new ContactTag(id));
+    // Sætter tagget på kontakten medmindre det allerede er der
+    void addTag(Long tagId) {
+        boolean alreadyAdded = tags.stream().anyMatch(tag -> tag.getTagId().equals(tagId));
+        if (!alreadyAdded) {
+            tags.add(new ContactTag(tagId));
+        }
     }
 
     void removeTag(Long id) {

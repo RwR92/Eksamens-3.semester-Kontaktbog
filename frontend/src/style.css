@@ -10,6 +10,7 @@
     --danger: #ff6b6b;
     --tag-bg: #26324d;
     --tag-text: #b9ccff;
+    --success: #4ade80;
 }
 
 /* Lyst tema, når brugeren vælger det */
@@ -25,6 +26,7 @@
         --danger: #b00020;
         --tag-bg: #e8eefc;
         --tag-text: #173c99;
+        --success: #1b7f3b;
     }
 }
 
@@ -230,6 +232,19 @@ nav a[aria-current="page"] {
     border-left: 1px solid var(--border);
 }
 
+/* En begivenhed i ugevisningen */
+.calendar-week-event {
+    min-width: 0;          /* lange titler må ikke gøre kolonnen bredere */
+    overflow: hidden;      /* tekst, der ikke kan være der, skæres af */
+    margin: 1px 2px;       /* lidt luft til timefelternes linjer */
+    padding: 0.15rem 0.35rem;
+    font-size: 0.8rem;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border-left: 3px solid var(--primary);
+    border-radius: 4px;
+}
+
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;
@@ -262,6 +277,37 @@ button:hover {
     color: var(--danger);
     border-color: var(--danger);
     background: transparent;
+}
+
+/* Toast */
+.toast-container {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 1000;
+}
+
+.toast {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    max-width: 320px;
+    cursor: pointer;
+}
+
+.toast--success {
+    border-left-color: var(--success);
+}
+
+.toast--error {
+    border-left-color: var(--danger);
 }
 
 

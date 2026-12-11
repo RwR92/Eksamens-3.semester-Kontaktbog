@@ -77,9 +77,12 @@ class ContactBookServiceTest {
 
     @Test
     void delete_removesContactFromRepository(){
+        Contact anna = Contact.create("Anna Jensen", "anna@eksempel.dk", "20112233", null);
+        when(contactRepository.findById(1L)).thenReturn(Optional.of(anna));
+
         service.delete(1L);
 
-        verify(contactRepository).deleteById(1L);
+        verify(contactRepository).delete(anna);
     }
 
     @Test

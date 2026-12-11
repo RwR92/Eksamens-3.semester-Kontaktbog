@@ -1,9 +1,10 @@
 // pages/ContactBookPage.js
+import { showToast } from "../components/Toast.js";
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
 import { createContact, getContacts, deleteContact, editContact } from "../services/contacts.js";
-import { getTags, createTag, addTagToContact, removeTagFromContact } from "../services/tags.js";
+import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag, renameTag } from "../services/tags.js";
 import { createTagManager } from "../components/TagManager.js";
 import { createTagSelect } from "../components/TagSelect.js";
 import { createContactTags } from "../components/ContactTags.js";
@@ -46,7 +47,7 @@ export function ContactBookPage(){
 
         const addTagButton = document.createElement("button");
         addTagButton.type = "button";
-        addTagButton.textContent = "+ Tilføj tag";
+        addTagButton.textContent = "Tag-menu";
         addTagButton.addEventListener("click", showTags);
 
         const toolbar = document.createElement("div");
@@ -89,7 +90,7 @@ export function ContactBookPage(){
         list.replaceChildren(grid);
     }
 
-    // Dialog med formular til nye tags og listen over alle tags
+    // Dialog med formular til opretning, sletning og listen over alle tags
     function showTags() {
         openDialog((close) => {
             const content = document.createElement("div");
@@ -98,11 +99,26 @@ export function ContactBookPage(){
                 content.replaceChildren(createTagManager({
                     tags: allTags,
                     onClose: close,
+                    async onDelete(id){
+                        await deleteTag(id);
+                        showToast(`Tagget '${name}' er slettet`, "success");
+                        allTags = await getTags();
+                        render(); // listen opdateres uden det slettede tag
+                        load();
+                    },
                     async onCreate(name) {
                         await createTag(name);
+                        showToast(`Tagget '${name}' er oprettet`, "success");
                         allTags = await getTags();
                         render();      // det nye tag dukker op i listen, og formularen tømmes
                         load();        // tag-filteret på siden får også det nye tag
+                    },
+                    async onEdit(id, name){
+                        await renameTag(id, name);
+                        showToast(`Taggets navn er ændret til '${name}`, "success");
+                        allTags = await getTags();
+                        render();
+                        load();
                     }
                 }));
             }
@@ -117,6 +133,7 @@ export function ContactBookPage(){
             async onSubmit(data){
                 await createContact(data);
                 close();
+                showToast(`Kontakten '${data.name}' er oprettet`, "success");
                 load();
             },
             onCancel: close
@@ -144,6 +161,7 @@ export function ContactBookPage(){
                 async onDelete(contact){
                     await deleteContact(contact.id);
                     close();
+                    showToast(`Kontakten '${contact.name}' er slettet`, "success");
                     load();
                 },
                 async onSubmit(data) {
