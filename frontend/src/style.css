@@ -1,3 +1,8 @@
+/* Et element med hidden vil altid være skjult, også hvis en anden regel sætter display */
+[hidden] {
+    display: none !important;
+}
+
 /* Mørkt tema (standard) */
 :root {
     color-scheme: dark;
@@ -343,4 +348,74 @@ button:hover {
     border-left-color: var(--danger);
 }
 
+/* ---------- Profilbilleder ---------- */
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;          /* beskærer (cover) aflange billeder i stedet for at strække (stretch) dem */
+    flex-shrink: 0;
+}
 
+.avatar--small {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Under navnet i kontaktdialogen og i billedfeltet */
+.avatar--large {
+    width: 7rem;
+    height: 7rem;
+    display: block;
+    margin: 0.5rem auto 1rem;   /* centreret */
+}
+
+/* Intet billede: kotankts forbogstav*/
+.avatar--empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-weight: 600;
+}
+
+.avatar--large.avatar--empty {
+    display: flex;
+    font-size: 2.5rem;
+}
+
+/* Kortet i listen: navn og nummer til venstre, billedet til højre */
+.contact-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* "Profilbillede" feltet i formularen */
+.photo-field {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.photo-field__label {
+    font-weight: 600;
+}
+
+.photo-field .avatar--large {
+    margin: 0;                  /* billedet står også til venstre i formularen */
+}
+
+.photo-field__buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Kravspec: navnet bliver stående øverst, når man scroller i dialogen */
+.contact-form h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0.5rem 0;
+    background: var(--surface); /* samme baggrund som dialogen */
+}

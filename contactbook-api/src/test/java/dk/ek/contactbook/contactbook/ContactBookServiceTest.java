@@ -55,6 +55,8 @@ class ContactBookServiceTest {
 
     @Test
     void create_withValidDetailsDoesNotThrowException(){
+        // Forhindrer mocken returnerer 'null' fra save så toResponse ikke crasher
+        when(contactRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         // Valid contact request
         ContactRequest requestValid = new ContactRequest("Nicklas", "example@mail.com", "12345678", "placeTown");
         Assertions.assertDoesNotThrow(

@@ -24,14 +24,14 @@ class ContactBookService {
         this.tagApi = tagApi;
     }
 
-    void create(ContactRequest request){
+    ContactResponse create(ContactRequest request){
         // Mangler refactoring; burde måske kalde dto-metode
         Contact contact = Contact.create(
                 request.name(),
                 request.email(),
                 request.phoneNumber(),
                 request.address());
-        contactRepository.save(contact);
+        return toResponse(contactRepository.save(contact));
     }
 
     void edit(ContactRequest request, Long id){
@@ -129,6 +129,15 @@ class ContactBookService {
             throw new NotFoundException("Kontakten har intet billede");
         }
         return photoStorage.load(contact.getPhotoFileName());
+    }
+
+    ContactResponse removePhoto(Long contactId) {
+        Contact contact = findContact(contactId);
+        if (contact.getPhotoFileName() != null) {
+            photoStorage.delete(contact.getPhotoFileName());
+            contact.changePhoto(null);
+        }
+        return toResponse(contact);
     }
 
     // refactor: Burde måske laves en mapperklasse, evt. også handling af andre dele, se Osmans "toResponse"
