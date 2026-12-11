@@ -190,12 +190,16 @@ export function CalendarPage() {
         for (let hour = 0; hour < 24; hour++) {
             const time = document.createElement("div");
             time.classList.add("calendar-week-time");
+            time.style.gridColumn = "1";
+            time.style.gridRow = String(hour + 2);
             time.textContent = `${String(hour).padStart(2, "0")}:00`;
             calendarGrid.appendChild(time);
 
             for (let day = 0; day < 7; day++) {
                 const slot = document.createElement("div");
                 slot.classList.add("calendar-week-slot");
+                slot.style.gridColumn = String(day + 2);
+                slot.style.gridRow = String(hour + 2);
                 calendarGrid.appendChild(slot);
             }
         }
