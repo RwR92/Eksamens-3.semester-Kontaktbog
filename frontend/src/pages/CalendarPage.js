@@ -1,3 +1,5 @@
+import {getEventsForMonth} from "../services/events.js";
+import {showToast} from "../components/Toast.js";
 import { openDialog} from "../components/Dialog.js";
 
 function getWeekNumber(date) {
@@ -89,8 +91,17 @@ export function CalendarPage() {
         return new Date(today.getFullYear(), today.getMonth(), (today.getDate() - daysSinceMonday));
     }
 
-    function showDay(day){
+    async function showDay(day){
         const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(),day);
+
+        let events;
+        try{
+            const monthEvents = await getEventsForMonth(selectedDate.getFullYear(), selectedDate.getMonth());
+            events = eventsOnDay(monthEvents, date);
+        }catch (e){
+            showToast(`Kunne ikke hente begivenheder. ${e.message} (HTTP ${e.status})`, "error");
+            return;
+        }
 
         openDialog((close) => {
             const content = document.createElement("div");
@@ -103,11 +114,23 @@ export function CalendarPage() {
                 year: "numeric"
             });
 
+            let list;
+            if(events.length === 0){
+                list = document.createElement("p");
+                list.textContent = "Ingen begivenheder";
+            } else {
+                list = document.createElement("ul");
+                for (const event of events){
+                const item = document.createElement("li");
+                item.textContent = `${formatTime(event.startTime)}–${formatTime(event.endTime)} ${event.title}`;
+                list.append(item);
+                }
+            }
             const closeButton = document.createElement("button");
             closeButton.textContent = "Luk";
             closeButton.addEventListener("click", close);
 
-            content.append(heading, closeButton);
+            content.append(heading,list, closeButton);
 
             return content;
         });
@@ -240,4 +263,18 @@ export function CalendarPage() {
 
 
     return container;
+}
+
+// Returnerer de begivenheder der overlapper dagen. også dem over midnat.
+function eventsOnDay(events, date){
+    const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() +1);
+
+    return events.filter((event) =>
+    new Date(event.startTime) < dayEnd && new Date(event.endTime) > dayStart);
+}
+
+// Laver "2026-12-11T10:00:00" om til "10:00".
+function formatTime(dateText) {
+    return new Date(dateText).toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" });
 }
