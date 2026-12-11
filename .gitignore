@@ -32,6 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 
+### macOS ###
+.DS_Store
+
+### Image uploads ###
+uploads/
 
 ### env ###
 .env

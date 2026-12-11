@@ -87,3 +87,31 @@ Tryk Ctrl+Shift+R. Java-ændringer kræver genstart af Spring Boot.
 
 **CI fejler uden kodeændringer**
 Kør jobbet igen under Actions → Re-run failed jobs.
+
+## Profilbilleder i programmet
+En kontakt kan have ét profilbillede (JPG eller PNG, højst 2 MB).
+
+Billeder gemmes på disken og databasen gemmer kun filnavnet (`Contact.photoFileName`).
+Løsningen er bygget ud fra Springs guide [Uploading Files](https://spring.io/guides/gs/uploading-files).
+
+- Filen får et navn ud fra kontaktens id og tidspunktet, fx `5-1733829.jpg`.
+  Brugerens eget filnavn bruges aldrig.
+- Et nyt billede erstatter det gamle, og det gamle slettes fra disken.
+- Når en kontakt slettes, slettes billedfilen også.
+
+### Hvor billeder gemmes
+`storage.location` i `application.properties` definerer lokationen hvor filerne gemmes. Som standard bruges 'uploads' mappen.
+
+| Kørsel | Placering |
+|---|---|
+| Spring Boot (`compose.dev.yml`) | `uploads/` i den mappe, appen startes fra |
+| Alt i Docker (`compose.full.yml`) | Docker-volumet `uploads`, monteret på `/app/uploads` |
+| Tests | `target/test-uploads` |
+
+### Start forfra
+
+Slet mappen `uploads/` lokalt.
+
+Gennem Docker: `docker compose -f compose.full.yml down -v`. location
+
+Dette sletter også databasen.
