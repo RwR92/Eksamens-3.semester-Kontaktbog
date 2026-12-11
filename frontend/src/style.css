@@ -236,6 +236,19 @@ nav a[aria-current="page"] {
     border-left: 1px solid var(--border);
 }
 
+/* En begivenhed i ugevisningen */
+.calendar-week-event {
+    min-width: 0;          /* lange titler må ikke gøre kolonnen bredere */
+    overflow: hidden;      /* tekst, der ikke kan være der, skæres af */
+    margin: 1px 2px;       /* lidt luft til timefelternes linjer */
+    padding: 0.15rem 0.35rem;
+    font-size: 0.8rem;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border-left: 3px solid var(--primary);
+    border-radius: 4px;
+}
+
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;
