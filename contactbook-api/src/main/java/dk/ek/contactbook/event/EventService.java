@@ -3,6 +3,8 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dk.ek.contactbook.common.exception.NotFoundException;
+
 import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
@@ -21,17 +23,8 @@ class EventService implements EventApi {
     }
     
     EventResponse createEvent(EventRequest request) {
-        
-        if(request.title() == null || request.title().isBlank()) {
-            throw new IllegalArgumentException("Titlen må ikke være tom");
-        }
-        if(request.startTime() == null || request.endTime() == null) {
-            throw new IllegalArgumentException("Start- og sluttidspunkt må ikke være tom");
-        }
-        
-        if(request.startTime().isAfter(request.endTime())){
-            throw new IllegalArgumentException("sluttidspunkt må ikke forekomme før starttidspunk");
-        }
+        validateRequest(request);
+     
         Event event = new Event(
                 request.title(),
                 request.description(),
@@ -43,6 +36,40 @@ class EventService implements EventApi {
         
     }
     
+    private Event findEvent(Long id) {
+        return eventRepository.findById(id)
+            .orElseThrow(() ->
+                new NotFoundException("Begivenhed med ID: " + id + " blev ikke fundet"));
+    }
+    
+    EventResponse updateEvent(Long id, EventRequest request){
+        validateRequest(request);
+        
+        Event event = findEvent(id);
+        
+        event.updateDetails(
+            request.title(),
+            request.description(),
+            request.startTime(),
+            request.endTime());
+            
+        return toResponse(event);
+    }
+    
+    
+    private void validateRequest(EventRequest request){
+       if(request.title() == null || request.title().isBlank()) {
+            throw new IllegalArgumentException("Titlen må ikke være tom");
+        }
+        if(request.startTime() == null || request.endTime() == null) {
+            throw new IllegalArgumentException("Start- og sluttidspunkt må ikke være tom");
+        }
+        
+        if(request.startTime().isAfter(request.endTime())){
+            throw new IllegalArgumentException("sluttidspunkt må ikke forekomme før starttidspunk");
+        }
+}
+    
     private EventResponse toResponse(Event Event){
     return new EventResponse(
                 Event.getId(),
@@ -52,7 +79,9 @@ class EventService implements EventApi {
                 Event.getEndTime());    
     }
     
-    
+    EventResponse getEventById(Long id) {
+        return toResponse(findEvent(id));
+    }
     
     List<EventInfo> getEventsForPeriod(
         LocalDateTime periodStart,
@@ -73,6 +102,12 @@ class EventService implements EventApi {
                 event.getStartTime(),
                 event.getEndTime()
             );
+        }
+        
+        @Transactional
+        void deleteEvent(Long id){
+            Event event = findEvent(id);
+            eventRepository.delete(event);
         }
         
         // Eksponerede metoder

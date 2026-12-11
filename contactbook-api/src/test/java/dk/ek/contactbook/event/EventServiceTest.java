@@ -192,4 +192,9 @@ class EventServiceTest {
                 
         }
         
+        //Update
+        @Test
+        void shouldUpdateEvent(){
+        }
+        
 }

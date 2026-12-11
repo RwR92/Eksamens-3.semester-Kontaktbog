@@ -1,4 +1,6 @@
 package dk.ek.contactbook.event;
+
+
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -26,6 +28,18 @@ import java.time.LocalDateTime;
         this.endTime = endTime;
     }
     
+    
+    void updateDetails(
+        String title,
+        String description,
+        LocalDateTime startTime,
+        LocalDateTime endTime
+    ){
+        this.title=title;
+        this.description=description;
+        this.startTime=startTime;
+        this.endTime=endTime;
+    }
     protected Event() {
     }
     

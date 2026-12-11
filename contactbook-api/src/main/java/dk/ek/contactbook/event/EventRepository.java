@@ -11,4 +11,5 @@ interface EventRepository extends JpaRepository<Event, Long>  {
         LocalDateTime periodEnd,
         LocalDateTime periodStart
     );
+    
 }
