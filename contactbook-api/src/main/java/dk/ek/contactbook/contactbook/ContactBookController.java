@@ -1,5 +1,6 @@
 package dk.ek.contactbook.contactbook;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -58,7 +59,7 @@ class ContactBookController {
     }
 
     @PostMapping("/{contactId}/tags")
-    ContactResponse addTag(@PathVariable Long contactId, @RequestBody AddContactTagRequest request) {
+    ContactResponse addTag(@PathVariable Long contactId, @Valid @RequestBody AddContactTagRequest request) {
         return contactBookService.addTag(contactId, request);
     }
 

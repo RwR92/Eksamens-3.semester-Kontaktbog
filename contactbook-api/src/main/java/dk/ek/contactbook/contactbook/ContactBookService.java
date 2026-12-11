@@ -46,10 +46,15 @@ class ContactBookService {
     }
 
     void delete(Long id){
-        contactRepository.deleteById(id);
+        Contact contact = findContact(id);
+        if (contact.getPhotoFileName() != null) {
+            photoStorage.delete(contact.getPhotoFileName());
+        }
+
+        contactRepository.delete(contact);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     List<ContactResponse> getAll(){
         List<ContactResponse> responses = new ArrayList<>();
 
@@ -145,7 +150,14 @@ class ContactBookService {
             contactTagResponseList.add(new ContactTagResponse(
                     contactTag.getTagId(), tagInfo.name()));
         }
+        // URL'en til billedet, eller null hvis kontakten intet har.
+        // ?v=... gør URL'en ny ved hvert nyt billede, så browseren ikke viser det gamle fra cache.
+        String photoUrl = contact.getPhotoFileName() == null
+                ? null
+                : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
+
         return new ContactResponse(
-                contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(), contact.getAddress(), contactTagResponseList);
+                contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(),
+                contact.getAddress(), contactTagResponseList, photoUrl);
     }
 }

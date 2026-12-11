@@ -86,8 +86,12 @@ class Contact {
         return address;
     }
 
-    void addTag(Long id) {
-        tags.add(new ContactTag(id));
+    // Sætter tagget på kontakten medmindre det allerede er der
+    void addTag(Long tagId) {
+        boolean alreadyAdded = tags.stream().anyMatch(tag -> tag.getTagId().equals(tagId));
+        if (!alreadyAdded) {
+            tags.add(new ContactTag(tagId));
+        }
     }
 
     void removeTag(Long id) {
