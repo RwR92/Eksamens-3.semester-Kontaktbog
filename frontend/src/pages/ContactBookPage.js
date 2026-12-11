@@ -3,11 +3,12 @@ import { showToast } from "../components/Toast.js";
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
-import { createContact, getContacts, deleteContact, editContact } from "../services/contacts.js";
+import { createContact, getContacts, deleteContact, editContact, uploadPhoto, removePhoto } from "../services/contacts.js";
 import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag, renameTag } from "../services/tags.js";
 import { createTagManager } from "../components/TagManager.js";
 import { createTagSelect } from "../components/TagSelect.js";
 import { createContactTags } from "../components/ContactTags.js";
+import { createAvatar } from "../components/Avatar.js";
 
 export function ContactBookPage(){
     setTitle("Kontakter")
@@ -100,8 +101,9 @@ export function ContactBookPage(){
                     tags: allTags,
                     onClose: close,
                     async onDelete(id){
+                        const tag = allTags.find((t) => t.id === id);
                         await deleteTag(id);
-                        showToast(`Tagget '${name}' er slettet`, "success");
+                        showToast(`Tagget '${tag.name}' er slettet`, "success");
                         allTags = await getTags();
                         render(); // listen opdateres uden det slettede tag
                         load();
@@ -115,7 +117,7 @@ export function ContactBookPage(){
                     },
                     async onEdit(id, name){
                         await renameTag(id, name);
-                        showToast(`Taggets navn er ændret til '${name}`, "success");
+                        showToast(`Taggets navn er ændret til '${name}'`, "success");
                         allTags = await getTags();
                         render();
                         load();
@@ -130,8 +132,11 @@ export function ContactBookPage(){
 
     function showNewContact(){
         openDialog((close) => createContactForm({
-            async onSubmit(data){
-                await createContact(data);
+            async onSubmit(data, photo){
+                const created = await createContact(data);
+                if(photo.file){
+                    await uploadPhoto(created.id, photo.file);
+                }
                 close();
                 showToast(`Kontakten '${data.name}' er oprettet`, "success");
                 load();
@@ -164,8 +169,16 @@ export function ContactBookPage(){
                     showToast(`Kontakten '${contact.name}' er slettet`, "success");
                     load();
                 },
-                async onSubmit(data) {
+                async onSubmit(data, photo) {
                     await editContact(data, contact.id);
+                    if (photo.remove) {
+                        await removePhoto(contact.id);
+                    }
+                    if (photo.file) {
+                        await uploadPhoto(contact.id, photo.file);   // erstatter eksisterende billede
+                    }
+                    close();
+                    showToast(`Kontakten '${data.name}' er opdateret`, "success");
                     load();
                 }
             });
@@ -196,7 +209,11 @@ function createContactCard(contact, onOpen){
     const phone = document.createElement("p");
     phone.textContent = contact.phoneNumber ||"Intet nummer";
 
-    card.append(name, phone);
+    // Navn og nummer til venstre, profilbilledet til højre
+    const text = document.createElement("div");
+    text.append(name, phone);
+
+    card.append(text, createAvatar(contact));
     item.append(card);
     return item;
 }

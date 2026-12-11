@@ -2,6 +2,10 @@
 // kan genbrue den til senere stories vis og rediger.
 
 // Felterne i ContactRequest (samme navne som i backenden)
+
+import { createAvatar } from "./Avatar.js";
+import { createPhotoField } from "./PhotoField.js";
+
 const FIELDS = [
     {name: "name", label: "Navn", type: "text", autocomplete: "name", required: true},
     {name: "email", label: "Email", type: "email", autocomplete: "email"},
@@ -18,15 +22,37 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     const heading = document.createElement("h2");
     heading.textContent = isNew ? "Ny kontakt" : contact.name;
 
-    const fieldset = document.createElement("fieldset");
-    fieldset.disabled = !isNew;
-    for (const field of FIELDS) {
-        fieldset.append(createField(field, contact?.[field.name]));
-    }
-
     const error = document.createElement("p");
     error.className = "form-error";
     error.hidden = true;
+
+    const viewPhoto = isNew ? null : createAvatar(contact, "large");
+
+    const fieldset = document.createElement("fieldset");
+    fieldset.disabled = !isNew;
+
+    let nameField = null;
+    for (const field of FIELDS) {
+        const element = createField(field, contact?.[field.name]);
+        if (field.name === "name") {
+            nameField = element;
+        }
+        fieldset.append(element);
+    }
+
+    // Kravspec: navnet må kun stå én gang. I visningen står det allerede i overskriften.
+    nameField.hidden = !isNew;
+
+    // "Profilbillede" vises kun, når man opretter eller redigerer
+    const photoField = createPhotoField({
+        photoUrl: contact?.photoUrl ?? null,
+        onError(message) {
+            error.textContent = message;
+            error.hidden = false;
+        }
+    });
+    photoField.element.hidden = !isNew;
+    fieldset.append(photoField.element);
 
     const saveButton = createButton("submit", "Tilføj kontakt");
     saveButton.hidden = true;
@@ -61,6 +87,10 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         deleteButton.hidden = true;
         editButton.hidden = true;
 
+        nameField.hidden = false;
+        photoField.element.hidden = false;
+        viewPhoto.hidden = true;
+
         saveButton.hidden = false;
         saveButton.textContent = "Gem";
         onEdit?.();
@@ -87,11 +117,11 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         for (const field of FIELDS) {
             data[field.name] = form.elements[field.name].value.trim();
         }
-        console.log(data);
+        //console.log(data);
         saveButton.disabled = true;
         error.hidden = true;
         try {
-            await onSubmit(data);
+            await onSubmit(data, photoField.getChange());
         } catch (e) {
             error.textContent = `Kunne ikke gemme. ${e.message}`;
             error.hidden = false;
@@ -100,7 +130,11 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         }
     });
 
-    form.append(heading, fieldset, error, actions);
+    form.append(heading);
+    if (viewPhoto) {
+        form.append(viewPhoto);
+    }
+    form.append(fieldset, error, actions);
     return form;
 }
 
