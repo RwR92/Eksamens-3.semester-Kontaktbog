@@ -26,12 +26,7 @@ class ContactBookController {
         contactBookService.create(request);
     }
 
-    @PostMapping("/")
-    public String handleFileUpload(@RequestParam("file") MultipartFile file) {
-        // DO SOMETHING}
-    }
-
-    // Modtager billedet. "file" skal matche navnet, frontenden sender filen under.
+    // Modtager billedet. "file" skal matche navnet, frontenden sender filen under
     @PostMapping("/{contactId}/photo")
     ContactResponse uploadPhoto(@PathVariable Long contactId, @RequestParam("file") MultipartFile file) {
         return contactBookService.uploadPhoto(contactId, file);
