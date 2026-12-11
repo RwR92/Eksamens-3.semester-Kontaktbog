@@ -4,8 +4,10 @@ export function showToast(message, type){
     toast.textContent = message;
 
     if(type !== "error"){
+        toast.role = "status";
         setTimeout(() => toast.remove(), 4000);
     } else{
+        toast.role = "alert"
         toast.title = "Klik for at lukke";
     }
 
