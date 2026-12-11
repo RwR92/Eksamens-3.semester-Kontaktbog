@@ -21,7 +21,7 @@ export function deleteTag(tagId) {
 }
 
 export function addTagToContact(contactId, tagId) {
-    return sendJSON("POST", `/api/contact-book/${contactId}/tags/${tagId}`);
+    return sendJSON("POST", `/api/contact-book/${contactId}/tags`, {tagId});
 }
 
 export function removeTagFromContact(contactId, tagId) {

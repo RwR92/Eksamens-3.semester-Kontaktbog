@@ -1,19 +1,19 @@
-package dk.ek.contactbook.contactbook;
+package dk.ek.contactbook.tag;
 
 import dk.ek.contactbook.common.exception.ConflictException;
 import dk.ek.contactbook.common.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import javax.swing.text.html.HTML;
+import java.util.*;
 
 @Service
 @Transactional
-class TagService {
+class TagService implements TagApi{
 
     private final TagRepository tagRepository;
+
 
     TagService(TagRepository tagRepository) {
         this.tagRepository = tagRepository;
@@ -30,6 +30,7 @@ class TagService {
         }
         return responses;
     }
+
 
     TagResponse create(TagRequest request) {
         requireNameIsFree(request.name());
@@ -63,6 +64,17 @@ class TagService {
         }
     }
 
+    TagResponse findById(Long id){
+        Optional<Tag> result = tagRepository.findById(id);
+
+        if (result.isEmpty()) {
+            throw new NotFoundException("Tag was not found: " + id);
+        }
+        Tag tag = result.get();
+
+        return new TagResponse(tag.getId(), tag.getName());
+    }
+
     private Tag findTag(Long id) {
         Optional<Tag> result = tagRepository.findById(id);
 
@@ -71,5 +83,27 @@ class TagService {
         }
 
         return result.get();
+    }
+
+    // --- TagApi: used by other features ---
+
+    @Override
+    @Transactional(readOnly = true)
+    public TagInfo getTag(Long id){
+        return new TagInfo(
+                findTag(id).getId(),
+                findTag(id).getName()
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, TagInfo> findTags(Collection<Long> tagIds){
+        Map<Long, TagInfo> result = new HashMap<>();
+
+        for(Tag tag : tagRepository.findAllById(tagIds)) {
+            result.put(tag.getId(), new TagInfo(tag.getId(), tag.getName()));
+        }
+        return result;
     }
 }
