@@ -128,9 +128,19 @@ export function ContactBookPage(){
         openDialog((close) => {
             const content = document.createElement("div");
 
+            const tags = createContactTags({
+                contact,
+                tags: allTags,
+                async onChange(selectedIds) {
+                    contact = await updateContactTags(contact, selectedIds);
+                    load();            // opdaterer listen bag dialogen
+                }
+            });
+
             const form = createContactForm({
                 contact,
                 onCancel: close,
+                onEdit: tags.enable,
                 async onDelete(contact){
                     await deleteContact(contact.id);
                     close();
@@ -142,16 +152,9 @@ export function ContactBookPage(){
                 }
             });
 
-            const tags = createContactTags({
-                contact,
-                tags: allTags,
-                async onChange(selectedIds) {
-                    contact = await updateContactTags(contact, selectedIds);
-                    load();            // opdaterer listen bag dialogen
-                }
-            });
 
-            content.append(form, tags);
+
+            content.append(form, tags.element);
             return content;
         });
     }
