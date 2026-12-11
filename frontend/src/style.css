@@ -12,6 +12,8 @@
     --text: #e6e8ec;
     --text-muted: #9aa1ad;
     --primary: #6b9bff;
+    --confirm: #00ff7f;
+    --edit: #fff44f;
     --danger: #ff6b6b;
     --tag-bg: #26324d;
     --tag-text: #b9ccff;
@@ -28,6 +30,8 @@
         --text: #15171c;
         --text-muted: #555555;
         --primary: #1f4fc7;
+        --confirm: #00ff7f;
+        --edit: #fff44f;
         --danger: #b00020;
         --tag-bg: #e8eefc;
         --tag-text: #173c99;
@@ -237,6 +241,19 @@ nav a[aria-current="page"] {
     border-left: 1px solid var(--border);
 }
 
+/* En begivenhed i ugevisningen */
+.calendar-week-event {
+    min-width: 0;          /* lange titler må ikke gøre kolonnen bredere */
+    overflow: hidden;      /* tekst, der ikke kan være der, skæres af */
+    margin: 1px 2px;       /* lidt luft til timefelternes linjer */
+    padding: 0.15rem 0.35rem;
+    font-size: 0.8rem;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border-left: 3px solid var(--primary);
+    border-radius: 4px;
+}
+
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;
@@ -248,6 +265,21 @@ nav a[aria-current="page"] {
 .form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
 .form-error { color: var(--danger); }
 
+.tag-form{
+    border: 1px solid var(--border);
+    padding: 1px;
+    margin: 1px;
+}
+
+.tag-name:disabled{
+    border-color: transparent;
+    background: transparent;
+    color: inherit;
+}
+
+.tag-list{
+    list-style-type: none;
+}
 
 /* Knapper */
 button {
@@ -262,6 +294,20 @@ button {
 
 button:hover {
     border-color: var(--primary);
+}
+
+.confirm-button {
+    margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
+    color: var(--confirm);
+    border-color: var(--confirm);
+    background: transparent;
+}
+
+.edit-button {
+    margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
+    color: var(--edit);
+    border-color: var(--edit);
+    background: transparent;
 }
 
 .danger-button {
