@@ -1,4 +1,5 @@
 // pages/ContactBookPage.js
+import { showToast } from "../components/Toast.js";
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
@@ -106,6 +107,7 @@ export function ContactBookPage(){
                     },
                     async onCreate(name) {
                         await createTag(name);
+                        showToast(`Tagget '${name}' er oprettet`, "success");
                         allTags = await getTags();
                         render();      // det nye tag dukker op i listen, og formularen tømmes
                         load();        // tag-filteret på siden får også det nye tag
@@ -123,6 +125,7 @@ export function ContactBookPage(){
             async onSubmit(data){
                 await createContact(data);
                 close();
+                showToast(`Kontakten '${data.name}' er oprettet`, "success");
                 load();
             },
             onCancel: close
@@ -150,6 +153,7 @@ export function ContactBookPage(){
                 async onDelete(contact){
                     await deleteContact(contact.id);
                     close();
+                    showToast(`Kontakten '${contact.name}' er slettet`, "success");
                     load();
                 },
                 async onSubmit(data) {
