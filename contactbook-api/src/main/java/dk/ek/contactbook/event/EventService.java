@@ -2,7 +2,12 @@ package dk.ek.contactbook.event;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import java.time.YearMonth;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+
+
 @Service
 class EventService {
 
@@ -46,20 +51,40 @@ class EventService {
     }
     
     List<EventResponse> getEventsForMonth(YearMonth month){
-        LocalDateTime periodStart;
-        LocalDateTime periodEnd;
         
-        periodStart = month.atDay(1).atStartOfDay();
-        periodEnd = month.plusMonths(1).atDay(1).atStartOfDay();
+        LocalDateTime periodStart = month.atDay(1).atStartOfDay();
+        LocalDateTime periodEnd = month.plusMonths(1).atDay(1).atStartOfDay();
         
-        List<Event> events = eventRepository
-        .findByStartTimeBeforeAndEndTimeAfter(
-            periodEnd, periodStart);
-            
-            return events.stream()
-            .map(this::toResponse)
-            .toList();
+        return getEventsForPeriod(periodStart, periodEnd);
         
     }
+    
+    List<EventResponse> getEventsForWeek(LocalDate date){
+        LocalDateTime periodStart = date
+        .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        .atStartOfDay();
+        
+        LocalDateTime periodEnd = periodStart.plusWeeks(1);
+        
+        return getEventsForPeriod(periodStart, periodEnd);
+    }
+    
+    List<EventResponse> getEventsForDay(LocalDate date){
+        LocalDateTime periodStart = date.atStartOfDay();
+        LocalDateTime periodEnd = periodStart.plusDays(1);
+        
+        return getEventsForPeriod(periodStart, periodEnd);
+    }
+    
+    List<EventResponse> getEventsForPeriod(
+        LocalDateTime periodStart,
+        LocalDateTime periodEnd){
+            return eventRepository
+            .findByStartTimeBeforeAndEndTimeAfter(
+                periodEnd, periodStart)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        }
     
 }

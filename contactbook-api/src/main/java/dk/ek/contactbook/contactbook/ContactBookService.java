@@ -4,10 +4,6 @@ import dk.ek.contactbook.common.exception.NotFoundException;
 import dk.ek.contactbook.tag.TagApi;
 import dk.ek.contactbook.tag.TagInfo;
 import jakarta.transaction.Transactional;
-<<<<<<< HEAD
-
-=======
->>>>>>> 14890dc18a742e5ba19e4ee8c9a1cf256add3551
 import org.springframework.stereotype.Service;
 
 import java.util.*;
