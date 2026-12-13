@@ -1,4 +1,4 @@
-package dk.ek.contactbook.contactbook;
+package dk.ek.contactbook.tag;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

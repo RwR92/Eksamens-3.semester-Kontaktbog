@@ -1,4 +1,4 @@
-package dk.ek.contactbook.contactbook;
+package dk.ek.contactbook.tag;
 
 record TagResponse(Long id, String name) {
 

@@ -46,6 +46,9 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       DB_USERNAME: ${DB_USERNAME:-contactbook}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      # Profile pictures persist on container rebuild
+      - uploads:/app/uploads
     depends_on:
       # Wait until MySQL accepts connections, not just until its container has started
       db:
@@ -98,3 +101,4 @@ volumes:
   mysql_data:
   caddy_data:
   caddy_config:
+  uploads:

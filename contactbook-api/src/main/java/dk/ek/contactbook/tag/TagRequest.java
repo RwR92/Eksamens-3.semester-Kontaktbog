@@ -1,4 +1,4 @@
-package dk.ek.contactbook.contactbook;
+package dk.ek.contactbook.tag;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -27,6 +27,15 @@ export function createContactTags({ contact, tags, onChange }) {
         }
     });
 
-    section.append(heading, select, error);
-    return section;
+    const fieldset = document.createElement("fieldset");
+    fieldset.disabled = true;
+    fieldset.append(select);
+
+    section.append(heading, fieldset, error);
+    return {
+        element: section,
+        enable() {
+            fieldset.disabled = false;
+        }
+    };
 }

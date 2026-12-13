@@ -29,6 +29,8 @@ WORKDIR /app
 
 COPY --from=build --chown=app:app /build/target/*.jar app.jar
 
+RUN mkdir -p /app/uploads && chown app:app /app/uploads
+
 USER app
 
 EXPOSE 8080

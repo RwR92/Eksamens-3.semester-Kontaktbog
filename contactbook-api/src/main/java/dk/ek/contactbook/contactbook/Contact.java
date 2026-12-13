@@ -1,5 +1,6 @@
 package dk.ek.contactbook.contactbook;
 
+import dk.ek.contactbook.tag.TagInfo;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -53,6 +54,18 @@ class Contact {
         return value.trim();
     }
 
+    // Filnavnet på kontaktens billede i uploads-mappen. null = intet billede.
+    // Ét felt = kun ét billede pr. kontakt.
+    private String photoFileName;
+
+    void changePhoto(String photoFileName) {
+        this.photoFileName = photoFileName;
+    }
+
+    String getPhotoFileName() {
+        return photoFileName;
+    }
+
     public Long getId() {
         return id;
     }
@@ -73,25 +86,35 @@ class Contact {
         return address;
     }
 
-    void addTag(Tag tag) {
-        tags.add(tag);
+    // Sætter tagget på kontakten medmindre det allerede er der
+    void addTag(Long tagId) {
+        boolean alreadyAdded = tags.stream().anyMatch(tag -> tag.getTagId().equals(tagId));
+        if (!alreadyAdded) {
+            tags.add(new ContactTag(tagId));
+        }
     }
 
-    void removeTag(Tag tag) {
-        tags.remove(tag);
+    void removeTag(Long id) {
+        tags.removeIf(tag -> tag.getTagId().equals(id));
     }
 
     // 'Set' bruges for at undgå dubletter.
-    Set<Tag> getTags() {
+    Set<ContactTag> getTags() {
         return Set.copyOf(tags);
     }
 
     // Koblingstabel mellem 'contacts' og 'tags', da de har many-to-many relation
-    @ManyToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "contact_id", nullable = false) // refactor: evt. nullable
+    @OrderBy("id")
+    private Set<ContactTag> tags = new HashSet<>();
+
+
+    /*@ManyToMany
     @JoinTable(
             name = "contact_tags",
             joinColumns = @JoinColumn(name = "contact_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new HashSet<>();
-
+    */
 }

@@ -1,3 +1,8 @@
+/* Et element med hidden vil altid være skjult, også hvis en anden regel sætter display */
+[hidden] {
+    display: none !important;
+}
+
 /* Mørkt tema (standard) */
 :root {
     color-scheme: dark;
@@ -7,9 +12,12 @@
     --text: #e6e8ec;
     --text-muted: #9aa1ad;
     --primary: #6b9bff;
+    --confirm: #00ff7f;
+    --edit: #fff44f;
     --danger: #ff6b6b;
     --tag-bg: #26324d;
     --tag-text: #b9ccff;
+    --success: #4ade80;
 }
 
 /* Lyst tema, når brugeren vælger det */
@@ -22,9 +30,12 @@
         --text: #15171c;
         --text-muted: #555555;
         --primary: #1f4fc7;
+        --confirm: #00ff7f;
+        --edit: #fff44f;
         --danger: #b00020;
         --tag-bg: #e8eefc;
         --tag-text: #173c99;
+        --success: #1b7f3b;
     }
 }
 
@@ -132,6 +143,12 @@ nav a[aria-current="page"] {
     gap: 0.75rem;
 }
 
+.contact-tags fieldset{
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
 .contact-form label {
     display: grid;
     gap: 0.25rem;
@@ -168,6 +185,7 @@ nav a[aria-current="page"] {
     padding: 0.5rem;
     border: 1px solid var(--border);
     border-radius: 4px;
+    cursor: pointer;
 }
 .calendar-empty{
     background: var(--bg);
@@ -185,6 +203,11 @@ nav a[aria-current="page"] {
     justify-content: space-between;
     margin-bottom: 1.5rem;
 }
+
+.calendar-header h2 {
+    flex: 1;
+    text-align: center;
+}
 .calendar-weekday{
     text-align: center;
     font-weight: 600;
@@ -195,6 +218,40 @@ nav a[aria-current="page"] {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 0.25rem;
+}
+
+/* smal tidskolonne + 7 lige brede dage */
+.calendar-grid.calendar-grid-week{
+    grid-template-columns: 4rem repeat(7, 1fr);
+    gap: 0;
+}
+
+/* Tidspunkterne i venstre kolonne */
+.calendar-week-time{
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+/* Én time på én dag */
+.calendar-week-slot {
+    min-height: 2.5rem;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+}
+
+/* En begivenhed i ugevisningen */
+.calendar-week-event {
+    min-width: 0;          /* lange titler må ikke gøre kolonnen bredere */
+    overflow: hidden;      /* tekst, der ikke kan være der, skæres af */
+    margin: 1px 2px;       /* lidt luft til timefelternes linjer */
+    padding: 0.15rem 0.35rem;
+    font-size: 0.8rem;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border-left: 3px solid var(--primary);
+    border-radius: 4px;
 }
 
 /* Låst formular: felterne ligner almindelig tekst */
@@ -208,6 +265,21 @@ nav a[aria-current="page"] {
 .form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
 .form-error { color: var(--danger); }
 
+.tag-form{
+    border: 1px solid var(--border);
+    padding: 1px;
+    margin: 1px;
+}
+
+.tag-name:disabled{
+    border-color: transparent;
+    background: transparent;
+    color: inherit;
+}
+
+.tag-list{
+    list-style-type: none;
+}
 
 /* Knapper */
 button {
@@ -224,6 +296,20 @@ button:hover {
     border-color: var(--primary);
 }
 
+.confirm-button {
+    margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
+    color: var(--confirm);
+    border-color: var(--confirm);
+    background: transparent;
+}
+
+.edit-button {
+    margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
+    color: var(--edit);
+    border-color: var(--edit);
+    background: transparent;
+}
+
 .danger-button {
     margin-left: auto;   /* skub den ud til højre, væk fra "Luk" */
     color: var(--danger);
@@ -231,4 +317,105 @@ button:hover {
     background: transparent;
 }
 
+/* Toast */
+.toast-container {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 1000;
+}
 
+.toast {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    max-width: 320px;
+    cursor: pointer;
+}
+
+.toast--success {
+    border-left-color: var(--success);
+}
+
+.toast--error {
+    border-left-color: var(--danger);
+}
+
+/* ---------- Profilbilleder ---------- */
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;          /* beskærer (cover) aflange billeder i stedet for at strække (stretch) dem */
+    flex-shrink: 0;
+}
+
+.avatar--small {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Under navnet i kontaktdialogen og i billedfeltet */
+.avatar--large {
+    width: 7rem;
+    height: 7rem;
+    display: block;
+    margin: 0.5rem auto 1rem;   /* centreret */
+}
+
+/* Intet billede: kotankts forbogstav*/
+.avatar--empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-weight: 600;
+}
+
+.avatar--large.avatar--empty {
+    display: flex;
+    font-size: 2.5rem;
+}
+
+/* Kortet i listen: navn og nummer til venstre, billedet til højre */
+.contact-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* "Profilbillede" feltet i formularen */
+.photo-field {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.photo-field__label {
+    font-weight: 600;
+}
+
+.photo-field .avatar--large {
+    margin: 0;                  /* billedet står også til venstre i formularen */
+}
+
+.photo-field__buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Kravspec: navnet bliver stående øverst, når man scroller i dialogen */
+.contact-form h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0.5rem 0;
+    background: var(--surface); /* samme baggrund som dialogen */
+}

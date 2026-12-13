@@ -1,6 +1,6 @@
 // alle kald til backendens /api/contacts
 
-import {getJSON, sendJSON} from "./http.js";
+import {getJSON, sendJSON, uploadFile} from "./http.js";
 
 
 export function getContacts(){
@@ -17,4 +17,12 @@ export function deleteContact(id){
 
 export function editContact(contact, id) {
     return sendJSON("PUT", `/api/contact-book/${id}`,contact);
+}
+
+export function uploadPhoto(contactId, file){
+    return uploadFile(`/api/contact-book/${contactId}/photo`, file);
+}
+
+export function removePhoto(contactId){
+    return sendJSON("DELETE", `/api/contact-book/${contactId}/photo`);
 }

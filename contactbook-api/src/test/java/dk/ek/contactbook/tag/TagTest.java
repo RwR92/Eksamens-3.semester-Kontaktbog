@@ -1,4 +1,4 @@
-package dk.ek.contactbook.contactbook;
+package dk.ek.contactbook.tag;
 
 import dk.ek.contactbook.common.exception.InvalidInputException;
 import org.junit.jupiter.api.Test;
