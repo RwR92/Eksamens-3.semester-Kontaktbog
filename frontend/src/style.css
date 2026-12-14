@@ -254,6 +254,24 @@ nav a[aria-current="page"] {
     border-radius: 4px;
 }
 
+/* Titel og tidspunkt står på hver sin linje */
+.calendar-week-event__title,
+.calendar-week-event__time {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.calendar-week-event__title {
+    font-weight: 600;
+}
+
+.calendar-week-event__time {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;
