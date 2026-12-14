@@ -3,7 +3,7 @@ import { showToast } from "../components/Toast.js";
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
-import { createContact, getContacts, deleteContact, editContact, uploadPhoto, removePhoto } from "../services/contacts.js";
+import { createContact, getContacts, deleteContact, editContact, uploadPhoto, removePhoto, addDate, removeDate } from "../services/contacts.js";
 import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag, renameTag } from "../services/tags.js";
 import { createTagManager } from "../components/TagManager.js";
 import { createTagSelect } from "../components/TagSelect.js";
@@ -137,6 +137,10 @@ export function ContactBookPage(){
                 if(photo.file){
                     await uploadPhoto(created.id, photo.file);
                 }
+
+                // TODO 4: for hver dato i dates.added -> await addDate(created.id, ...)
+                //         (brug for...of, ikke forEach)
+
                 close();
                 showToast(`Kontakten '${data.name}' er oprettet`, "success");
                 load();
@@ -177,6 +181,10 @@ export function ContactBookPage(){
                     if (photo.file) {
                         await uploadPhoto(contact.id, photo.file);   // erstatter eksisterende billede
                     }
+
+                    // TODO 5: for hvert id i dates.removedIds -> await removeDate(contact.id, id)
+                    // TODO 6: for hver dato i dates.added -> await addDate(contact.id, ...)
+
                     close();
                     showToast(`Kontakten '${data.name}' er opdateret`, "success");
                     load();

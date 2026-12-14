@@ -5,6 +5,8 @@
 
 import { createAvatar } from "./Avatar.js";
 import { createPhotoField } from "./PhotoField.js";
+import { createContactDates, formatDate } from "./ContactDates.js"; // NY
+
 
 const FIELDS = [
     {name: "name", label: "Navn", type: "text", autocomplete: "name", required: true},
@@ -27,6 +29,8 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     error.hidden = true;
 
     const viewPhoto = isNew ? null : createAvatar(contact, "large");
+
+    const viewDates = isNew ? null : createDateList(contact.dates ?? []);
 
     const fieldset = document.createElement("fieldset");
     fieldset.disabled = !isNew;
@@ -53,6 +57,17 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     });
     photoField.element.hidden = !isNew;
     fieldset.append(photoField.element);
+
+    // datoer kan kun tilføjes og fjernes, når man opretter eller redigerer
+    const datesField = createContactDates({
+        dates: contact?.dates ?? [],
+        onError(message) {
+            error.textContent = message;
+            error.hidden = false;
+        }
+    });
+    datesField.element.hidden = !isNew;
+    fieldset.append(datesField.element);
 
     const saveButton = createButton("submit", "Tilføj kontakt");
     saveButton.hidden = true;
@@ -90,6 +105,10 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         nameField.hidden = false;
         photoField.element.hidden = false;
         viewPhoto.hidden = true;
+
+        // NY
+        // TODO 1: vis redigeringsdelen (datesField.element) og skjul visningsdelen (viewDates)
+
 
         saveButton.hidden = false;
         saveButton.textContent = "Gem";
@@ -138,6 +157,18 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     return form;
 }
 
+// "Fødselsdag – 15. december" pr. dato. Ingen knapper - det er kun visning.
+function createDateList(dates) {
+    const list = document.createElement("ul");
+    list.className = "contact-dates__list";
+
+    // TODO 2: hvis dates er tom, returnér listen tom (eller skjul den med list.hidden = true)
+
+    // TODO 3: for hver dato -> lav et <li> med teksten `${date.label} – ${formatDate(date.date)}`
+    //         og læg det i listen
+
+    return list;
+}
 
 function createField({name, label, type, autocomplete, required = false}, value) {
     const labelElement = document.createElement("label");

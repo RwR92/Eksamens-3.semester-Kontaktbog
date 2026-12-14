@@ -166,6 +166,33 @@ nav a[aria-current="page"] {
     border-radius: 4px;
 }
 
+/* Datoer på kontakter (ContactDates.js og visningen i ContactForm.js) */
+.contact-dates {
+    /* TODO 7: luft over/under, gerne som .photo-field */
+}
+
+.contact-dates__label {
+    /* TODO 8: samme stil som .photo-field__label */
+}
+
+.contact-dates__list {
+    list-style: none;
+    padding: 0;
+    /* TODO 9: lidt afstand mellem linjerne */
+}
+
+.contact-dates__list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* TODO 10: gap mellem tekst og Fjern-knap */
+}
+
+.contact-dates__add {
+    display: flex;
+    /* TODO 11: gap mellem felterne og knappen */
+}
+
 .form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}
 .form-error{ color: #b00020}
  /*kalender styling */
