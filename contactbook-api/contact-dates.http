@@ -1,0 +1,55 @@
+### 1. Opret kontakt
+POST http://localhost:8080/api/contact-book
+Content-Type: application/json
+
+{
+  "name": "Anna Jensen",
+  "email": "anna@eksempel.dk",
+  "phoneNumber": "20112233",
+  "address": "En vej 2"
+}
+
+> {% client.global.set("contactId", response.body.id); %}
+
+### 2. Tilføj dato til kontakten (forvent 200 og at dates[0].id IKKE er null)
+POST http://localhost:8080/api/contact-book/{{contactId}}/dates
+Content-Type: application/json
+
+{
+  "label": "Fødselsdag",
+  "date": "1990-12-15"
+}
+
+> {% client.global.set("dateId", response.body.dates[0].id); %}
+
+### 3. Hent alle kontakter (forvent at Anna har datoen i "dates")
+GET http://localhost:8080/api/contact-book
+
+### 4. Slet datoen (forvent 200 og at "dates" er tom)
+DELETE http://localhost:8080/api/contact-book/{{contactId}}/dates/{{dateId}}
+
+### 5. Tilføj dato med tom label (forvent 400)
+POST http://localhost:8080/api/contact-book/{{contactId}}/dates
+Content-Type: application/json
+
+{
+  "label": "",
+  "date": "1990-12-15"
+}
+
+### 6. Tilføj dato uden dato (forvent 400)
+POST http://localhost:8080/api/contact-book/{{contactId}}/dates
+Content-Type: application/json
+
+{
+  "label": "Fødselsdag"
+}
+
+### 7. Tilføj dato til kontakt der ikke findes (forvent 404)
+POST http://localhost:8080/api/contact-book/999999/dates
+Content-Type: application/json
+
+{
+  "label": "Fødselsdag",
+  "date": "1990-12-15"
+}

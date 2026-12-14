@@ -54,6 +54,16 @@ class ContactBookController {
         return contactBookService.removeTag(contactId, tagId);
     }
 
+    @PostMapping("/{contactId}/dates")
+    ContactResponse addDate(@PathVariable Long contactId, @Valid @RequestBody AddContactDateRequest request){
+        return contactBookService.addDate(contactId,request);
+    }
+
+    @DeleteMapping("/{contactId}/dates/{dateId}")
+    ContactResponse removeDate(@PathVariable Long contactId, @PathVariable Long dateId){
+        return contactBookService.removeDate(contactId, dateId);
+    }
+
     // Modtager billedet. "file" skal matche navnet, frontenden sender filen under
     @PostMapping("/{contactId}/photo")
     ContactResponse uploadPhoto(@PathVariable Long contactId, @RequestParam("file") MultipartFile file) {
