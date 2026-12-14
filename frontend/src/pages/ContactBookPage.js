@@ -226,8 +226,8 @@ function filterContacts(contacts, search, tagIds) {
         const tags = contact.tags ?? [];
 
         const matchesText = text === ""
-            || contact.name.toLowerCase().includes(text)
-            || tags.some((tag) => tag.name.toLowerCase().includes(text));
+            || contact.name.toLowerCase().includes(text);
+            /*|| tags.some((tag) => tag.name.toLowerCase().includes(text));*/
 
         const hasAllTags = tagIds.every((id) => tags.some((tag) => tag.id === id));
 
