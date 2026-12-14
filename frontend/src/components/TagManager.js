@@ -1,3 +1,8 @@
+const TAG_COLORS = [ // Farvemuligheder for tags
+    {colorCode: "#32cd32"}, {colorCode: "#ffd700"}, {colorCode: "#ff0000"},
+    {colorCode: "#4169e1"}, {colorCode: "#9932cc"}, {colorCode: "#ffc0cb"}
+];
+
 // Indholdet i "Tilføj tag"-dialogen: en formular til nye tags og en liste over alle tags.
 // Kalder aldrig API'et: siden opretter tagget via onCreate.
 export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) {
@@ -20,6 +25,31 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
     input.maxLength = 25;                  // samme grænse som Tag.NAME_MAX_LENGTH
     label.append(input);
 
+    const choiceLabel = document.createElement("label");
+    choiceLabel.textContent = "Vælg farve:";
+
+    const colorChoice = document.createElement("div");
+
+
+    let colorOption;
+    let putSelected = TAG_COLORS.length;
+    for(const c of TAG_COLORS){
+
+        const colorDiv = document.createElement("div");
+        colorDiv.classList = "color-div";
+        colorDiv.style.backgroundColor = c.colorCode
+        colorOption = document.createElement("input");
+        colorOption.name = "color-option";
+        colorOption.type = "radio";
+        colorOption.value = c.colorCode;
+        if(putSelected === TAG_COLORS.length) {
+            colorOption.checked = true;
+        }
+        putSelected = -1;
+        colorDiv.append(colorOption);
+        colorChoice.append(colorDiv);
+    }
+
     const error = document.createElement("p");
     error.className = "form-error";
     error.hidden = true;
@@ -28,18 +58,23 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
     saveButton.type = "submit";
     saveButton.textContent = "Opret tag";
 
-    form.append(label, saveButton);
+    form.append(label, saveButton, choiceLabel, colorChoice);
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const name = input.value.trim();
+        const color = colorOption.value;
+
+
         if (name === "") {
             return;
         }
 
+        const tag = {name: name, color: color};
+
         saveButton.disabled = true;
         error.hidden = true;
         try {
-            await onCreate(name);
+            await onCreate(tag);
         } catch (e) {
             // Fx 409 fra backenden: "A tag with this name already exists"
             error.textContent = `Kunne ikke oprette tag. ${e.message}`;

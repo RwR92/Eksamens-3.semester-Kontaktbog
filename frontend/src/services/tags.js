@@ -7,8 +7,8 @@ export function getTags() {
     return getJSON(BASE_URL);
 }
 
-export function createTag(name) {
-    return sendJSON("POST", BASE_URL, { name });
+export function createTag(tag) {
+    return sendJSON("POST", BASE_URL, { tag });
 }
 
 export function renameTag(tagId, name) {

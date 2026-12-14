@@ -134,6 +134,10 @@ nav a[aria-current="page"] {
 .dialog__content { padding: 1.5rem; }
 .dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
+/* Farvevalg */
+.color-div{
+    display: inline-block;
+}
 
 /* Formular og andre felter */
 .contact-form fieldset {
