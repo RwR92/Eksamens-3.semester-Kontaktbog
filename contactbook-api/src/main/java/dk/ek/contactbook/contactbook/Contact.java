@@ -1,11 +1,9 @@
 package dk.ek.contactbook.contactbook;
 
-import dk.ek.contactbook.tag.TagInfo;
 import jakarta.persistence.*;
 
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Set;
+import java.time.LocalDate;
+import java.util.*;
 
 @Entity
 @Table(name = "contacts")
@@ -109,12 +107,20 @@ class Contact {
     @OrderBy("id")
     private Set<ContactTag> tags = new HashSet<>();
 
+   void addDate(String label, LocalDate date){
+       dates.add(new ContactDate(label,date));
+    }
 
-    /*@ManyToMany
-    @JoinTable(
-            name = "contact_tags",
-            joinColumns = @JoinColumn(name = "contact_id"),
-            inverseJoinColumns = @JoinColumn(name = "tag_id"))
-    private Set<Tag> tags = new HashSet<>();
-    */
+    void removeDate(Long dateId){
+       dates.removeIf(date -> dateId.equals(date.getId()));
+    }
+
+   List<ContactDate> getDates(){
+       return List.copyOf(dates);
+    }
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name= "contact_id", nullable = false)
+    @OrderBy("date")
+    private List<ContactDate> dates = new ArrayList<>();
 }

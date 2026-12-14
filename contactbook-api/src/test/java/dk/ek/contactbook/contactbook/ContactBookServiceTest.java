@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -147,4 +148,27 @@ class ContactBookServiceTest {
         assertTrue(result.tags().isEmpty());
     } */
 
+    void addDate_putsTheDateOnTheContact(){
+        Long contactId = 1L;
+        Contact contact = Contact.create("Anna Jensen", "anna@eksempel.dk","20112233", null);
+        ReflectionTestUtils.setField(contact,"id", contactId);
+        LocalDate date = LocalDate.of(1990,12,15);
+        AddContactDateRequest request = new AddContactDateRequest("Fødselsdag", date);
+
+        when(contactRepository.findById(contactId)).thenReturn(Optional.of(contact));
+
+        ContactResponse response = service.addDate(contactId, request);
+
+        assertThat(contact.getDates())
+                .extracting(ContactDate::getLabel)
+                .containsExactly("Fødselsdag");
+
+        assertThat(response.id()).isEqualTo(contactId);
+        assertThat(response.dates()).hasSize(1);
+        assertThat(response.dates().get(0).label()).isEqualTo("Fødselsdag");
+        assertThat(response.dates().get(0).date()).isEqualTo(date);
+
+        verify(contactRepository).flush();
+
+    }
 }

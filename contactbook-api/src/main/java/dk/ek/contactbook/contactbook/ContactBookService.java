@@ -82,6 +82,22 @@ class ContactBookService {
         return toResponse(contact);
     }
 
+    ContactResponse addDate(Long contactId, AddContactDateRequest request){
+        Contact contact = findContact(contactId);
+        contact.addDate(request.label(), request.date());
+
+        contact = contactRepository.save(contact);
+        contactRepository.flush();
+
+        return toResponse(contact);
+    }
+
+    ContactResponse removeDate(Long contactId, Long dateId){
+        Contact contact = findContact(contactId);
+        contact.removeDate(dateId);
+        return toResponse(contact);
+    }
+
     /*ContactResponse removeTag(Long contactId, Long tagId) {
         Contact contact = findContact(contactId);
         Tag tag = tagApi.getTag(tagId);
@@ -165,8 +181,12 @@ class ContactBookService {
                 ? null
                 : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
 
+        List<ContactDateResponse> dates = new ArrayList<>();
+        for(ContactDate date : contact.getDates()){
+            dates.add(new ContactDateResponse(date.getId(), date.getLabel(), date.getDate()));
+        }
         return new ContactResponse(
                 contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(),
-                contact.getAddress(), contactTagResponseList, photoUrl);
+                contact.getAddress(), contactTagResponseList, photoUrl, dates);
     }
 }
