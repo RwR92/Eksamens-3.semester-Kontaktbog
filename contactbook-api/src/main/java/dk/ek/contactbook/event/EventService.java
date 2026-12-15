@@ -7,6 +7,7 @@ import dk.ek.contactbook.contactbook.ContactInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dk.ek.contactbook.common.exception.InvalidInputException;
 import dk.ek.contactbook.common.exception.NotFoundException;
 
 import java.time.YearMonth;
@@ -52,7 +53,7 @@ class EventService implements EventApi {
             .orElseThrow(() ->
                 new NotFoundException("Begivenhed med ID: " + id + " blev ikke fundet"));
     }
-    
+    @Transactional
     EventResponse updateEvent(Long id, EventRequest request){
         validateRequest(request);
         
