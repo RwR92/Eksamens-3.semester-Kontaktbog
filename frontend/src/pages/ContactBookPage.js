@@ -132,15 +132,15 @@ export function ContactBookPage(){
 
     function showNewContact(){
         openDialog((close) => createContactForm({
-            async onSubmit(data, photo){
+            async onSubmit(data, photo, dates){
                 const created = await createContact(data);
                 if(photo.file){
                     await uploadPhoto(created.id, photo.file);
                 }
 
-                // TODO 4: for hver dato i dates.added -> await addDate(created.id, ...)
-                //         (brug for...of, ikke forEach)
-
+                for(const date of dates.added){
+                    await addDate(created.id,date.label,date.date);
+                }
                 close();
                 showToast(`Kontakten '${data.name}' er oprettet`, "success");
                 load();
@@ -173,7 +173,7 @@ export function ContactBookPage(){
                     showToast(`Kontakten '${contact.name}' er slettet`, "success");
                     load();
                 },
-                async onSubmit(data, photo) {
+                async onSubmit(data, photo, dates) {
                     await editContact(data, contact.id);
                     if (photo.remove) {
                         await removePhoto(contact.id);
@@ -182,8 +182,13 @@ export function ContactBookPage(){
                         await uploadPhoto(contact.id, photo.file);   // erstatter eksisterende billede
                     }
 
-                    // TODO 5: for hvert id i dates.removedIds -> await removeDate(contact.id, id)
-                    // TODO 6: for hver dato i dates.added -> await addDate(contact.id, ...)
+                    for(const id of dates.removedIds){
+                        await removeDate(contact.id, id);
+                    }
+
+                    for(const date of dates.added){
+                        await addDate(contact.id,date.label, date.date);
+                    }
 
                     close();
                     showToast(`Kontakten '${data.name}' er opdateret`, "success");

@@ -28,10 +28,20 @@ export function createContactDates({ dates: initialDates = [], onError }) {
     addButton.type = "button";       // ellers sender den hele kontaktformularen
     addButton.textContent = "Tilføj";
     addButton.addEventListener("click", () => {
-        // TODO 1: læs og trim værdierne
-        // TODO 2: hvis en af dem er tom -> onError(...) og return
-        // TODO 3: læg { label, date } i added
-        // TODO 4: tøm felterne og kald render()
+        const label = labelInput.value.trim();
+        const date = dateInput.value;
+
+        if(!label || !date){
+            onError("Datoen skal have et navn og en dato.");
+            return;
+        }
+
+        added.push({label, date});
+
+        labelInput.value = "";
+        dateInput.value = "";
+        render();
+
     });
 
     const addRow = document.createElement("div");
@@ -41,11 +51,21 @@ export function createContactDates({ dates: initialDates = [], onError }) {
     function render() {
         list.replaceChildren();
 
-        // TODO 5: for hver gemt dato i dates -> createItem(...) hvor onRemove
-        //         lægger id'et i removedIds, fjerner datoen fra dates og kalder render()
+        for(const date of dates){
+            list.append(createItem(date, () =>{
+                removedIds.push(date.id);
+                dates = dates.filter((d) => d !== date);
+                render();
+            }))
+        }
 
-        // TODO 6: for hver ny dato i added -> createItem(...) hvor onRemove
-        //         fjerner den fra added og kalder render()
+        for(const date of added){
+            list.append(createItem(date, () => {
+                const index = added.indexOf(date);
+                added.splice(index, 1);
+                render();
+            }))
+        }
     }
 
     render();

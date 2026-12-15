@@ -139,6 +139,7 @@ nav a[aria-current="page"] {
 .contact-form fieldset {
     border: none;
     padding: 0;
+    margin: 0;
     display: grid;
     gap: 0.75rem;
 }
@@ -168,29 +169,36 @@ nav a[aria-current="page"] {
 
 /* Datoer på kontakter (ContactDates.js og visningen i ContactForm.js) */
 .contact-dates {
-    /* TODO 7: luft over/under, gerne som .photo-field */
+    display: grid;
+    gap: 0.5rem;
 }
 
 .contact-dates__label {
-    /* TODO 8: samme stil som .photo-field__label */
+    font-weight: 600;
 }
 
 .contact-dates__list {
     list-style: none;
     padding: 0;
-    /* TODO 9: lidt afstand mellem linjerne */
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
 }
 
 .contact-dates__list li {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /* TODO 10: gap mellem tekst og Fjern-knap */
+    gap: 0.5rem;
 }
 
 .contact-dates__add {
     display: flex;
-    /* TODO 11: gap mellem felterne og knappen */
+    gap: 0.5rem;
+}
+
+.contact-dates__add input[type="text"] {
+    flex: 1;
 }
 
 .form-actions{ display: flex; gap: 0.5rem; margin-top: 1rem;}

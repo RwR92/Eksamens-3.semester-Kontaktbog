@@ -3,9 +3,9 @@
 
 // Felterne i ContactRequest (samme navne som i backenden)
 
-import { createAvatar } from "./Avatar.js";
-import { createPhotoField } from "./PhotoField.js";
-import { createContactDates, formatDate } from "./ContactDates.js"; // NY
+import {createAvatar} from "./Avatar.js";
+import {createPhotoField} from "./PhotoField.js";
+import {createContactDates, formatDate} from "./ContactDates.js";
 
 
 const FIELDS = [
@@ -77,17 +77,17 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
 
     const deleteButton = createButton("button", "Slet kontakt");
     deleteButton.className = "danger-button"
-    deleteButton.addEventListener("click",async () =>{
-        if(!confirm(`Slet ${contact.name} ?`)){
+    deleteButton.addEventListener("click", async () => {
+        if (!confirm(`Slet ${contact.name} ?`)) {
             return;
         }
 
         deleteButton.disabled = true;
         error.hidden = true;
 
-        try{
+        try {
             await onDelete(contact);
-        }catch (e){
+        } catch (e) {
             error.textContent = `Kunne ikke slette. ${e.message}`;
             error.hidden = false;
             deleteButton.disabled = false;
@@ -96,7 +96,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
 
     const editButton = createButton("button", "Redigér kontakt");
     editButton.className = "edit-button";
-    editButton.addEventListener("click", async () =>{
+    editButton.addEventListener("click", async () => {
 
         fieldset.disabled = false;
         deleteButton.hidden = true;
@@ -106,8 +106,8 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         photoField.element.hidden = false;
         viewPhoto.hidden = true;
 
-        // NY
-        // TODO 1: vis redigeringsdelen (datesField.element) og skjul visningsdelen (viewDates)
+        datesField.element.hidden = false;
+        viewDates.hidden = true;
 
 
         saveButton.hidden = false;
@@ -140,7 +140,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         saveButton.disabled = true;
         error.hidden = true;
         try {
-            await onSubmit(data, photoField.getChange());
+            await onSubmit(data, photoField.getChange(), datesField.getChange());
         } catch (e) {
             error.textContent = `Kunne ikke gemme. ${e.message}`;
             error.hidden = false;
@@ -153,21 +153,40 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     if (viewPhoto) {
         form.append(viewPhoto);
     }
-    form.append(fieldset, error, actions);
+
+    form.append(fieldset);
+    if(viewDates){
+        form.append(viewDates);
+    }
+    form.append(error,actions);
     return form;
 }
 
 // "Fødselsdag – 15. december" pr. dato. Ingen knapper - det er kun visning.
 function createDateList(dates) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "contact-dates";
+
+    const heading = document.createElement("span");
+    heading.className = "contact-dates__label";
+    heading.textContent = "Datoer";
+
     const list = document.createElement("ul");
     list.className = "contact-dates__list";
 
-    // TODO 2: hvis dates er tom, returnér listen tom (eller skjul den med list.hidden = true)
+    if (dates.length === 0) {
+        wrapper.hidden = true;
+        return wrapper;
+    }
 
-    // TODO 3: for hver dato -> lav et <li> med teksten `${date.label} – ${formatDate(date.date)}`
-    //         og læg det i listen
+    for (const date of dates) {
+        const item = document.createElement("li");
+        item.textContent = `${date.label} – ${formatDate(date.date)}`;
+        list.append(item);
+    }
 
-    return list;
+    wrapper.append(heading, list);
+    return wrapper;
 }
 
 function createField({name, label, type, autocomplete, required = false}, value) {
@@ -188,14 +207,12 @@ function createField({name, label, type, autocomplete, required = false}, value)
     return labelElement;
 }
 
+// function createButton
 function createButton(type, text) {
     const button = document.createElement("button");
     button.type = type;
     button.textContent = text;
     return button;
 }
-
-
-// function createButton
 
 
