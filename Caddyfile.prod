@@ -1,0 +1,25 @@
+# Production: Caddy is the only entry point from the internet.
+# The site address is a domain name (from DOMAIN in .env), so Caddy automatically
+# gets and renews an HTTPS certificate from Let's Encrypt and redirects HTTP to HTTPS.
+# Requires: ports 80 and 443 open, and DOMAIN pointing at this server's public IP.
+
+{$DOMAIN} {
+	# Compress responses (HTML, CSS, JS, JSON) before they are sent
+	encode zstd gzip
+
+	# The API goes to Spring Boot inside Docker's network
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM}
+	}
+
+	# /api/healthz is forwarded to /actuator/health, so the health check works from outside
+	handle /api/healthz {
+		rewrite * /actuator/health
+		reverse_proxy {$API_UPSTREAM}
+	}
+
+	# Everything else goes to the frontend (Nginx)
+	handle {
+		reverse_proxy frontend:80
+	}
+}
