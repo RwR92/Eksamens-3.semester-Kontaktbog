@@ -303,6 +303,19 @@ nav a[aria-current="page"] {
     list-style-type: none;
 }
 
+.tag-select__options{
+    justify-content: left;
+}
+
+.tag-select__options div{
+    display: inline-block;
+    border: solid;
+    border-radius: 3px;
+    padding: 2px;
+    margin: 2px;
+}
+
+
 /* Knapper */
 button {
     font: inherit;

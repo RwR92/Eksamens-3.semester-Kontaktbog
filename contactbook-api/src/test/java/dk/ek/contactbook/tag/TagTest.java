@@ -8,12 +8,12 @@ public class TagTest {
 
     @Test
     void createTestBlankName() {
-        assertThrows(InvalidInputException.class, () -> Tag.create(""));
+        assertThrows(InvalidInputException.class, () -> Tag.create("", "#ffc0cb"));
     }
 
     @Test
     void createNameTooLong() {
-        assertThrows(InvalidInputException.class, () -> Tag.create("01234567890123456789012345")); //name er 26 characters lang
+        assertThrows(InvalidInputException.class, () -> Tag.create("01234567890123456789012345", "#ffc0cb")); //name er 26 characters lang
     }
 
 }
