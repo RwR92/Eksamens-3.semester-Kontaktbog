@@ -108,9 +108,9 @@ export function ContactBookPage(){
                         render(); // listen opdateres uden det slettede tag
                         load();
                     },
-                    async onCreate(name) {
-                        await createTag(name);
-                        showToast(`Tagget '${name}' er oprettet`, "success");
+                    async onCreate(tag) {
+                        await createTag(tag);
+                        showToast(`Tagget '${tag.name}' er oprettet`, "success");
                         allTags = await getTags();
                         render();      // det nye tag dukker op i listen, og formularen tømmes
                         load();        // tag-filteret på siden får også det nye tag

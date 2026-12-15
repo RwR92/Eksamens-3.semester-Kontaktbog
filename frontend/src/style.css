@@ -134,6 +134,10 @@ nav a[aria-current="page"] {
 .dialog__content { padding: 1.5rem; }
 .dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
+/* Farvevalg */
+.color-div{
+    display: inline-block;
+}
 
 /* Formular og andre felter */
 .contact-form fieldset {
@@ -333,6 +337,19 @@ nav a[aria-current="page"] {
 .tag-list{
     list-style-type: none;
 }
+
+.tag-select__options{
+    justify-content: left;
+}
+
+.tag-select__options div{
+    display: inline-block;
+    border: solid;
+    border-radius: 3px;
+    padding: 2px;
+    margin: 2px;
+}
+
 
 /* Knapper */
 button {

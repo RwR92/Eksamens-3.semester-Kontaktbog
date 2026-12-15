@@ -88,7 +88,7 @@ async function readJson(response){
     }
 }
 
-// Spring boot sender errors som ProblemDetail {"status": 409, "detail": "Only 2 left of ..."}.
+// Spring boot sender errors som ProblemDetail
 // alt andet som HTML error page når API er nede får en general besked.
 function errorMessage(status, data){
     if (data?.detail){

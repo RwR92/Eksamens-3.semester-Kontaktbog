@@ -173,7 +173,7 @@ class ContactBookService implements ContactBookApi {
             TagInfo tagInfo = tags.get(contactTag.getTagId());
 
             contactTagResponseList.add(new ContactTagResponse(
-                    contactTag.getTagId(), tagInfo.name()));
+                    contactTag.getTagId(), tagInfo.name(), tagInfo.colorCode()));
         }
 
         String photoUrl = photoUrl(contact);

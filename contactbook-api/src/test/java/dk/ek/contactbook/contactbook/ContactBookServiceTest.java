@@ -114,7 +114,7 @@ class ContactBookServiceTest {
         AddContactTagRequest request = new AddContactTagRequest(10L);
         Long tagId = request.tagId();
 
-        TagInfo tagInfo = new TagInfo(tagId, "Arbejde");
+        TagInfo tagInfo = new TagInfo(tagId, "Arbejde", "#32cd32");
 
         when(contactRepository.findById(contactId)).thenReturn(Optional.of(contact));
         when(tagApi.getTag(tagId)).thenReturn(tagInfo);
@@ -129,7 +129,7 @@ class ContactBookServiceTest {
         assertThat(response.id()).isEqualTo(contactId);
         assertThat(response.name()).isEqualTo("Anna Jensen");
         assertThat(response.email()).isEqualTo("anna@eksempel.dk");
-        assertThat(response.tags()).containsExactly(new ContactTagResponse(tagId, "Arbejde"));
+        assertThat(response.tags()).containsExactly(new ContactTagResponse(tagId, "Arbejde", "#32cd32"));
 
         verify(tagApi).getTag(tagId);
         verify(tagApi).findTags(List.of(tagId));

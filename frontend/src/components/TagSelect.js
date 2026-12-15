@@ -36,8 +36,11 @@ export function createTagSelect({ tags, selectedIds = [], placeholder = "Vælg t
             onChange([...selected]);
         });
 
+        const tagSelectDiv = document.createElement("div");
+        tagSelectDiv.style.borderColor = tag.colorCode;
         label.append(checkbox, document.createTextNode(tag.name));
-        options.append(label);
+        tagSelectDiv.append(label);
+        options.append(tagSelectDiv);
     }
 
     details.append(options);
