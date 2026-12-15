@@ -126,13 +126,27 @@ export function CalendarPage() {
                 list.textContent = "Ingen begivenheder";
             } else {
                 list = document.createElement("ul");
+                list.className = "day-events";
 
                 for (const event of events) {
                     const item = document.createElement("li");
                     
-                    const text = document.createElement("span");
-                    text.textContent =
-                    `${formatTime(event.startTime)}–${formatTime(event.endTime)} ${event.title}`;
+                    const  details = document.createElement("div");
+                    details.className = "day-event-details";
+
+                    const title = document.createElement("strong");
+                    title.textContent = event.title;
+
+                    const time = document.createElement("span");
+                    time.className = "day-event-time";
+                    time.textContent = 
+                        `${formatTime(event.startTime)}-${formatTime(event.endTime)}`;
+
+                    const description = document.createElement("p");
+                    description.className = "day-event-description";
+                    description.textContent = event.description || "Ingen Beskrivelse"
+
+                    details.append(title, time, description);
 
                     const editButton = document.createElement("button");
                     editButton.textContent = "Rediger";
@@ -175,7 +189,7 @@ export function CalendarPage() {
                         }
                     });
 
-                    item.append(text, editButton, deleteButton);
+                    item.append(details, editButton, deleteButton);
                     list.append(item);
                 }
             }
