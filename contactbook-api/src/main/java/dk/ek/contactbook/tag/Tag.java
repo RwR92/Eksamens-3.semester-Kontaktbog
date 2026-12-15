@@ -16,18 +16,22 @@ class Tag {
     @Column(unique = true, nullable = false, length = NAME_MAX_LENGTH)
     private String name;
 
+    @Column(unique = true, nullable = false)
+    private String colorCode;
+
 //    @Column(name = "user_id", nullable = false)
 //    private Long userId;
 
     protected Tag() {
     }
 
-    private Tag(String name) {
+    private Tag(String name, String colorCode) {
         this.name = validName(name);
+        this.colorCode = colorCode;
     }
 
-    static Tag create(String name) {
-        return new Tag(name);
+    static Tag create(String name, String colorCode) {
+        return new Tag(name, colorCode);
     }
 
     void rename(String newName) {
@@ -45,10 +49,13 @@ class Tag {
         return trimmed;
     }
 
-    public Long getId() {return id;}
+    Long getId() {return id;}
 
-    public String getName() {
+    String getName() {
         return name;
     }
 
+    String getColorCode(){
+        return colorCode;
+    }
 }

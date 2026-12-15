@@ -8,7 +8,8 @@ export function getTags() {
 }
 
 export function createTag(tag) {
-    return sendJSON("POST", BASE_URL, { tag });
+    console.log(tag);
+    return sendJSON("POST", BASE_URL, tag);
 }
 
 export function renameTag(tagId, name) {

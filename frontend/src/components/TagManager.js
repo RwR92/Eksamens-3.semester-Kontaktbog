@@ -69,7 +69,7 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
             return;
         }
 
-        const tag = {name: name, color: color};
+        const tag = {name: name, colorCode: color};
 
         saveButton.disabled = true;
         error.hidden = true;
