@@ -1,11 +1,11 @@
 # Publicering: bygger begge images og pusher dem til GitHub Container Registry (GHCR).
-# Kører kun når der pushes et versionstag.
+# Kører kun når der udgives en release på github
 
 name: Publish Docker images
 
 on:
-  push:
-    tags: ['v*']
+  release:
+    types: [published]
 
 jobs:
   build-and-push-images:
