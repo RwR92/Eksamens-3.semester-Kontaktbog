@@ -1,0 +1,99 @@
+# Production: runs on a server. Pulls the released images from GHCR - nothing is built here.
+#
+#   docker compose -f compose.prod.yml pull
+#   docker compose -f compose.prod.yml up -d
+#
+# Needs a .env file with:
+#   DOMAIN               the server's domain name, e.g. kontaktbog.example.com
+#   APP_VERSION          the release to run, e.g. v1.0.0 (a git tag, see publish.yml)
+#   DB_USERNAME, DB_PASSWORD, MYSQL_ROOT_PASSWORD
+#
+# Only Caddy has published ports (80 and 443). MySQL and Spring Boot are reachable
+# only inside Docker's network.
+
+name: contactbook
+
+services:
+
+  db:
+    image: mysql:8.4
+    # Start again after a crash or a reboot - but not after "docker compose stop"
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: contactbook
+      MYSQL_USER: ${DB_USERNAME:-contactbook}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    # No ports: only the api talks to MySQL, inside Docker's network
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  api:
+    # PROD: the image CI built and published for this release, not a local build
+    image: ghcr.io/rwr92/contactbook-api:${APP_VERSION:?Set APP_VERSION in .env}
+    restart: unless-stopped
+    environment:
+      # Use application.properties plus application-docker.properties
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: ${DB_USERNAME:-contactbook}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      # Profile pictures persist when a new version is deployed
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Spring Boot Actuator answers {"status":"UP"} once the application is ready
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    # PROD: the image CI built and published for this release, not a local build
+    image: ghcr.io/rwr92/frontend:${APP_VERSION:?Set APP_VERSION in .env}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    # The reverse proxy: the only service reachable from the internet (see Caddyfile.prod)
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports:
+      # PROD: open to the internet. 80 is needed for Let's Encrypt and the redirect to HTTPS.
+      - "80:80"
+      - "443:443"
+    environment:
+      API_UPSTREAM: api:8080
+      # PROD: Caddy fetches an HTTPS certificate for this name
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      # PROD: the production Caddyfile with the domain name and HTTPS
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      # Caddy keeps its certificates here, so they survive a restart
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+volumes:
+  # The database files. Survives "docker compose down" - only "down -v" deletes it.
+  mysql_data:
+  caddy_data:
+  caddy_config:
+  uploads:
