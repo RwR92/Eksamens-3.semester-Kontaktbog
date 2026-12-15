@@ -16,4 +16,13 @@ public class TagTest {
         assertThrows(InvalidInputException.class, () -> Tag.create("01234567890123456789012345", "#ffc0cb")); //name er 26 characters lang
     }
 
+    @Test
+    void create_tagWithNoColorThrowsException(){
+        assertThrows(InvalidInputException.class, () -> Tag.create("testName", ""));
+    }
+
+    @Test
+    void create_tagWithInvalidColorIdThrowsException(){
+        assertThrows(InvalidInputException.class, () -> Tag.create("testName", "3#2cd32")); // does not start with #
+    }
 }

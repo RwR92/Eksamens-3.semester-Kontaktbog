@@ -27,7 +27,7 @@ class Tag {
 
     private Tag(String name, String colorCode) {
         this.name = validName(name);
-        this.colorCode = colorCode;
+        this.colorCode = validColorCode(colorCode);
     }
 
     static Tag create(String name, String colorCode) {
@@ -47,6 +47,16 @@ class Tag {
             throw new InvalidInputException("Tag name is too long");
         }
         return trimmed;
+    }
+
+    private static String validColorCode(String colorCode){
+        if(colorCode == null || colorCode.isBlank()){
+            throw new InvalidInputException("Tag requires a color");
+        }   // hexkode har 7 tegn
+        if (colorCode.length() > 7 || !colorCode.startsWith("#")){
+            throw new InvalidInputException("Tag must include valid color code");
+        }
+        return colorCode;
     }
 
     Long getId() {return id;}
