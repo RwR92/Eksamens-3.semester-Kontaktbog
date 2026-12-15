@@ -30,7 +30,6 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
 
     const colorChoice = document.createElement("div");
 
-
     let colorOption;
     let putSelected = TAG_COLORS.length;
     for(const c of TAG_COLORS){
@@ -62,9 +61,8 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const name = input.value.trim();
-        const color = colorOption.value;
-
-
+        const color = colorOption.checked;
+        console.log(color);
         if (name === "") {
             return;
         }
@@ -137,6 +135,7 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
             itemName.classList = "tag-name";
             itemName.value = tag.name;
             itemName.disabled = true;
+            itemName.style.backgroundColor = tag.colorCode;
             tagForm.append(itemName, submitEditBtn, editBtn, deleteBtn);
             item.append(tagForm)
             //item.append(editBtn, deleteBtn);

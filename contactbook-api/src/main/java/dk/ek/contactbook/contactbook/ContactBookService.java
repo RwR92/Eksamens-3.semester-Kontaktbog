@@ -173,7 +173,7 @@ class ContactBookService {
             TagInfo tagInfo = tags.get(contactTag.getTagId());
 
             contactTagResponseList.add(new ContactTagResponse(
-                    contactTag.getTagId(), tagInfo.name()));
+                    contactTag.getTagId(), tagInfo.name(), tagInfo.colorCode()));
         }
         // URL'en til billedet, eller null hvis kontakten intet har.
         // ?v=... gør URL'en ny ved hvert nyt billede, så browseren ikke viser det gamle fra cache.

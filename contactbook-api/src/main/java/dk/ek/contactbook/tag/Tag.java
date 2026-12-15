@@ -16,7 +16,7 @@ class Tag {
     @Column(unique = true, nullable = false, length = NAME_MAX_LENGTH)
     private String name;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false)
     private String colorCode;
 
 //    @Column(name = "user_id", nullable = false)
