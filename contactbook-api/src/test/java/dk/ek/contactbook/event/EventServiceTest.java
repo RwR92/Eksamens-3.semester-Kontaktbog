@@ -4,9 +4,14 @@ package dk.ek.contactbook.event;
 import java.time.YearMonth;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import dk.ek.contactbook.common.exception.InvalidInputException;
+import dk.ek.contactbook.common.exception.NotFoundException;
 import dk.ek.contactbook.contactbook.ContactBookApi;
+import dk.ek.contactbook.contactbook.ContactInfo;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -206,9 +211,98 @@ class EventServiceTest {
                 
         }
         
-        //Update
-        @Test
-        void shouldUpdateEvent(){
-        }
-        
+    //Update
+    @Test
+    void updateEvent_withoutContactIds_keepsContacts(){
+        // arrange
+        Event event = new Event(
+                "Julefrokost",
+                "Hos Peter",
+                LocalDateTime.of(2026, 12, 15, 18, 0),
+                LocalDateTime.of(2026, 12, 15, 23, 0));
+        event.replaceContacts(List.of(1L));
+
+        when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
+        when(contactBookApi.findContacts(any()))
+                .thenReturn(Map.of(1L, new ContactInfo(1L, "Anna", null)));
+
+        EventRequest request = new EventRequest(
+                "Julefrokost 2026",
+                "Hos Peter",
+                LocalDateTime.of(2026, 12, 15, 18, 0),
+                LocalDateTime.of(2026, 12, 15, 23, 0),
+                null);
+
+        // act
+        EventResponse result = eventService.updateEvent(5L, request);
+
+        // assert
+        assertEquals("Julefrokost 2026", result.title());
+        assertEquals(1, result.contacts().size());
+        assertEquals("Anna", result.contacts().get(0).name());
+    }
+
+    @Test
+    void createEvent_withContacts_returnsThemSortedByName() {
+        // arrange
+        when(contactBookApi.findContacts(any())).thenReturn(Map.of(
+                1L, new ContactInfo(1L, "Bo", null),
+                2L, new ContactInfo(2L, "Anna", null)));
+        // save returnerer bare den event, den får, ligesom databasen ville
+        when(eventRepository.save(any(Event.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // act
+        EventResponse result = eventService.createEvent(requestWithContacts(List.of(1L, 2L)));
+
+        // assert
+        assertEquals(2, result.contacts().size());
+        assertEquals("Anna", result.contacts().get(0).name());
+        assertEquals("Bo", result.contacts().get(1).name());
+    }
+
+    @Test
+    void createEvent_withUnknownContact_throwsNotFound() {
+        // arrange: kontaktbogen kender ikke kontakt 999
+        when(contactBookApi.findContacts(any())).thenReturn(Map.of());
+
+        // act & assert
+        assertThrows(
+                NotFoundException.class,
+                () -> eventService.createEvent(requestWithContacts(List.of(999L))));
+
+        verify(eventRepository, never()).save(any(Event.class));
+    }
+
+    @Test
+    void getEventById_withDeletedContact_skipsIt() {
+        // arrange: begivenheden har kontakt 1 og 2, men kontakt 2 er slettet
+        Event event = new Event(
+                "Julefrokost",
+                "Hos Peter",
+                LocalDateTime.of(2026, 12, 15, 18, 0),
+                LocalDateTime.of(2026, 12, 15, 23, 0));
+        event.replaceContacts(List.of(1L, 2L));
+
+        when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
+        when(contactBookApi.findContacts(any()))
+                .thenReturn(Map.of(1L, new ContactInfo(1L, "Anna", null)));
+
+        // act
+        EventResponse result = eventService.getEventById(5L);
+
+        // assert
+        assertEquals(1, result.contacts().size());
+        assertEquals("Anna", result.contacts().get(0).name());
+    }
+
+    private EventRequest requestWithContacts(List<Long> contactIds) {
+        return new EventRequest(
+                "Julefrokost",
+                "Hos Peter",
+                LocalDateTime.of(2026, 12, 15, 18, 0),
+                LocalDateTime.of(2026, 12, 15, 23, 0),
+                contactIds);
+    }
+
 }
