@@ -3,7 +3,7 @@ import { showToast } from "../components/Toast.js";
 import { createContactForm } from "../components/ContactForm.js";
 import { openDialog } from "../components/Dialog.js";
 import { setTitle } from "../router.js";
-import { createContact, getContacts, deleteContact, editContact, uploadPhoto, removePhoto } from "../services/contacts.js";
+import { createContact, getContacts, deleteContact, editContact, uploadPhoto, removePhoto, addDate, removeDate } from "../services/contacts.js";
 import { getTags, createTag, addTagToContact, removeTagFromContact, deleteTag, renameTag } from "../services/tags.js";
 import { createTagManager } from "../components/TagManager.js";
 import { createTagSelect } from "../components/TagSelect.js";
@@ -132,10 +132,14 @@ export function ContactBookPage(){
 
     function showNewContact(){
         openDialog((close) => createContactForm({
-            async onSubmit(data, photo){
+            async onSubmit(data, photo, dates){
                 const created = await createContact(data);
                 if(photo.file){
                     await uploadPhoto(created.id, photo.file);
+                }
+
+                for(const date of dates.added){
+                    await addDate(created.id,date.label,date.date);
                 }
                 close();
                 showToast(`Kontakten '${data.name}' er oprettet`, "success");
@@ -169,7 +173,7 @@ export function ContactBookPage(){
                     showToast(`Kontakten '${contact.name}' er slettet`, "success");
                     load();
                 },
-                async onSubmit(data, photo) {
+                async onSubmit(data, photo, dates) {
                     await editContact(data, contact.id);
                     if (photo.remove) {
                         await removePhoto(contact.id);
@@ -177,6 +181,15 @@ export function ContactBookPage(){
                     if (photo.file) {
                         await uploadPhoto(contact.id, photo.file);   // erstatter eksisterende billede
                     }
+
+                    for(const id of dates.removedIds){
+                        await removeDate(contact.id, id);
+                    }
+
+                    for(const date of dates.added){
+                        await addDate(contact.id,date.label, date.date);
+                    }
+
                     close();
                     showToast(`Kontakten '${data.name}' er opdateret`, "success");
                     load();

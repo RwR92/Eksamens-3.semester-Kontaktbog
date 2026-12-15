@@ -3,8 +3,10 @@
 
 // Felterne i ContactRequest (samme navne som i backenden)
 
-import { createAvatar } from "./Avatar.js";
-import { createPhotoField } from "./PhotoField.js";
+import {createAvatar} from "./Avatar.js";
+import {createPhotoField} from "./PhotoField.js";
+import {createContactDates, formatDate} from "./ContactDates.js";
+
 
 const FIELDS = [
     {name: "name", label: "Navn", type: "text", autocomplete: "name", required: true},
@@ -27,6 +29,8 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     error.hidden = true;
 
     const viewPhoto = isNew ? null : createAvatar(contact, "large");
+
+    const viewDates = isNew ? null : createDateList(contact.dates ?? []);
 
     const fieldset = document.createElement("fieldset");
     fieldset.disabled = !isNew;
@@ -54,6 +58,17 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     photoField.element.hidden = !isNew;
     fieldset.append(photoField.element);
 
+    // datoer kan kun tilføjes og fjernes, når man opretter eller redigerer
+    const datesField = createContactDates({
+        dates: contact?.dates ?? [],
+        onError(message) {
+            error.textContent = message;
+            error.hidden = false;
+        }
+    });
+    datesField.element.hidden = !isNew;
+    fieldset.append(datesField.element);
+
     const saveButton = createButton("submit", "Tilføj kontakt");
     saveButton.hidden = true;
 
@@ -62,17 +77,17 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
 
     const deleteButton = createButton("button", "Slet kontakt");
     deleteButton.className = "danger-button"
-    deleteButton.addEventListener("click",async () =>{
-        if(!confirm(`Slet ${contact.name} ?`)){
+    deleteButton.addEventListener("click", async () => {
+        if (!confirm(`Slet ${contact.name} ?`)) {
             return;
         }
 
         deleteButton.disabled = true;
         error.hidden = true;
 
-        try{
+        try {
             await onDelete(contact);
-        }catch (e){
+        } catch (e) {
             error.textContent = `Kunne ikke slette. ${e.message}`;
             error.hidden = false;
             deleteButton.disabled = false;
@@ -81,7 +96,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
 
     const editButton = createButton("button", "Redigér kontakt");
     editButton.className = "edit-button";
-    editButton.addEventListener("click", async () =>{
+    editButton.addEventListener("click", async () => {
 
         fieldset.disabled = false;
         deleteButton.hidden = true;
@@ -90,6 +105,10 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         nameField.hidden = false;
         photoField.element.hidden = false;
         viewPhoto.hidden = true;
+
+        datesField.element.hidden = false;
+        viewDates.hidden = true;
+
 
         saveButton.hidden = false;
         saveButton.textContent = "Gem";
@@ -121,7 +140,7 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
         saveButton.disabled = true;
         error.hidden = true;
         try {
-            await onSubmit(data, photoField.getChange());
+            await onSubmit(data, photoField.getChange(), datesField.getChange());
         } catch (e) {
             error.textContent = `Kunne ikke gemme. ${e.message}`;
             error.hidden = false;
@@ -134,10 +153,41 @@ export function createContactForm({contact = null, onSubmit, onCancel, onDelete,
     if (viewPhoto) {
         form.append(viewPhoto);
     }
-    form.append(fieldset, error, actions);
+
+    form.append(fieldset);
+    if(viewDates){
+        form.append(viewDates);
+    }
+    form.append(error,actions);
     return form;
 }
 
+// "Fødselsdag – 15. december" pr. dato. Ingen knapper - det er kun visning.
+function createDateList(dates) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "contact-dates";
+
+    const heading = document.createElement("span");
+    heading.className = "contact-dates__label";
+    heading.textContent = "Datoer";
+
+    const list = document.createElement("ul");
+    list.className = "contact-dates__list";
+
+    if (dates.length === 0) {
+        wrapper.hidden = true;
+        return wrapper;
+    }
+
+    for (const date of dates) {
+        const item = document.createElement("li");
+        item.textContent = `${date.label} – ${formatDate(date.date)}`;
+        list.append(item);
+    }
+
+    wrapper.append(heading, list);
+    return wrapper;
+}
 
 function createField({name, label, type, autocomplete, required = false}, value) {
     const labelElement = document.createElement("label");
@@ -157,14 +207,12 @@ function createField({name, label, type, autocomplete, required = false}, value)
     return labelElement;
 }
 
+// function createButton
 function createButton(type, text) {
     const button = document.createElement("button");
     button.type = type;
     button.textContent = text;
     return button;
 }
-
-
-// function createButton
 
 
