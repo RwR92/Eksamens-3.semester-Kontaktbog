@@ -35,7 +35,7 @@ class TagService implements TagApi{
     TagResponse create(TagRequest request) {
         requireNameIsFree(request.name());
 
-        Tag tag = Tag.create(request.name());
+        Tag tag = Tag.create(request.name(), request.colorCode());
 
         return TagResponse.from(tagRepository.save(tag));
     }
@@ -72,7 +72,7 @@ class TagService implements TagApi{
         }
         Tag tag = result.get();
 
-        return new TagResponse(tag.getId(), tag.getName());
+        return new TagResponse(tag.getId(), tag.getName(), tag.getColorCode());
     }
 
     private Tag findTag(Long id) {
@@ -92,7 +92,8 @@ class TagService implements TagApi{
     public TagInfo getTag(Long id){
         return new TagInfo(
                 findTag(id).getId(),
-                findTag(id).getName()
+                findTag(id).getName(),
+                findTag(id).getColorCode()
         );
     }
 
@@ -102,7 +103,7 @@ class TagService implements TagApi{
         Map<Long, TagInfo> result = new HashMap<>();
 
         for(Tag tag : tagRepository.findAllById(tagIds)) {
-            result.put(tag.getId(), new TagInfo(tag.getId(), tag.getName()));
+            result.put(tag.getId(), new TagInfo(tag.getId(), tag.getName(),tag.getColorCode()));
         }
         return result;
     }
