@@ -12,7 +12,7 @@ import java.util.*;
 
 @Service
 @Transactional
-class ContactBookService {
+class ContactBookService implements ContactBookApi {
 
     private final ContactRepository contactRepository;
     private final TagApi tagApi;
@@ -175,11 +175,8 @@ class ContactBookService {
             contactTagResponseList.add(new ContactTagResponse(
                     contactTag.getTagId(), tagInfo.name(), tagInfo.colorCode()));
         }
-        // URL'en til billedet, eller null hvis kontakten intet har.
-        // ?v=... gør URL'en ny ved hvert nyt billede, så browseren ikke viser det gamle fra cache.
-        String photoUrl = contact.getPhotoFileName() == null
-                ? null
-                : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
+
+        String photoUrl = photoUrl(contact);
 
         List<ContactDateResponse> dates = new ArrayList<>();
         for(ContactDate date : contact.getDates()){
@@ -189,4 +186,33 @@ class ContactBookService {
                 contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(),
                 contact.getAddress(), contactTagResponseList, photoUrl, dates);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ContactInfo getContact(Long contactId) {
+        return toInfo(findContact(contactId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, ContactInfo> findContacts(Collection<Long> contactIds) {
+        Map<Long, ContactInfo> result = new HashMap<>();
+        for (Contact contact : contactRepository.findAllById(contactIds)) {
+            result.put(contact.getId(), toInfo(contact));
+        }
+        return result;
+    }
+
+    private ContactInfo toInfo(Contact contact) {
+        return new ContactInfo(contact.getId(), contact.getName(), photoUrl(contact));
+    }
+
+    // URL'en til billedet, eller null hvis kontakten intet har.
+    // ?v=... gør URL'en ny ved hvert nyt billede, så browseren ikke viser det gamle fra cache.
+    private String photoUrl(Contact contact) {
+        return contact.getPhotoFileName() == null
+                ? null
+                : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
+    }
+
 }

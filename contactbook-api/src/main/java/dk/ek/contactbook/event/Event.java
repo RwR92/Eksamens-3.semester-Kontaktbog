@@ -4,6 +4,10 @@ package dk.ek.contactbook.event;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
 
     @Entity
     @Table(name = "events")
@@ -20,6 +24,12 @@ import java.time.LocalDateTime;
     private LocalDateTime startTime;
     @Column(nullable = false)
     private LocalDateTime endTime;
+
+    // Kontakter der deltager i begivenhed. Kun id gemmes
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "event_id", nullable = false)
+    @OrderBy("id")
+    private Set<EventContact> contacts = new HashSet<>();
 
     Event(String title, String description, LocalDateTime startTime, LocalDateTime endTime) {
         this.title = title;
@@ -40,6 +50,22 @@ import java.time.LocalDateTime;
         this.startTime=startTime;
         this.endTime=endTime;
     }
+
+    void replaceContacts(Collection<Long> contactIds) {
+        contacts.removeIf(contact -> !contactIds.contains(contact.getContactId()));
+        for (Long contactId : contactIds) {
+            boolean alreadyAdded = contacts.stream()
+                    .anyMatch(contact -> contact.getContactId().equals(contactId));
+            if (!alreadyAdded) {
+                contacts.add(new EventContact(contactId));
+            }
+        }
+    }
+
+    Set<EventContact> getContacts() {
+        return Set.copyOf(contacts);
+    }
+
     protected Event() {
     }
     
