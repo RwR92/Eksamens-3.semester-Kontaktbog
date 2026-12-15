@@ -140,6 +140,41 @@ export function CalendarPage() {
                     const deleteButton = document.createElement("button");
                     deleteButton.textContent = "Slet";
 
+                    editButton.addEventListener("click", () => {
+                        close();
+
+                        openDialog((closeForm) =>{
+                            return EventForm({
+                                event,
+                                onSubmit: async (data) =>{
+                                    await updateEvent(event.id, data);
+                                    closeForm();
+                                    renderCalendar();
+                                    showDay(day);
+                                },
+                                onCancel: () => {
+                                    closeForm();
+                                    showDay(day);
+                                }
+                            });
+                        });
+                    });
+
+                    deleteButton.addEventListener("click", async () => {
+                        if(!confirm(`vil du slette ${event.title}?`)){
+                            return;
+                        }
+
+                        try {
+                            await deleteEvent(event.id);
+                            close();
+                            renderCalendar();
+                            showDay(day);
+                        } catch (e) {
+                            showToast(`Kunne ikke slettes. ${e.message}`, "error");
+                        }
+                    });
+
                     item.append(text, editButton, deleteButton);
                     list.append(item);
                 }
@@ -148,27 +183,29 @@ export function CalendarPage() {
             const createEventButton = document.createElement("button");
             createEventButton.textContent = "Opret"
 
-            const editEventButton = document.createElement("button");
-            editEventButton.textContent = "Ændre"
-
-            
-            const deleteEventButton = document.createElement("button");
-            deleteEventButton.textContent = "Slet"
 
             createEventButton.addEventListener("click", ()=>{
-            openDialog((close)=> {
+                close();
+
+            openDialog((closeForm)=> {
                 return EventForm({
-                    date: selectedDate,
+                    date,
                     onSubmit: async (data) => {
                         await createEvent(data);
-                        close();
+                        closeForm();
                         renderCalendar();
+                        showDay(day);
                     },
-                    onCancel: close
+
+                    onCancel: () => {
+                        closeForm();
+                        showDay(day);
+                    }
+
                 });
             });
         });
-        
+
 
             const closeButton = document.createElement("button");
             closeButton.textContent = "Luk";
@@ -178,9 +215,7 @@ export function CalendarPage() {
                 heading, 
                 list, 
                 closeButton,
-                createEventButton,
-                deleteEventButton,
-                editEventButton
+                createEventButton
             );
 
             return content;
@@ -323,25 +358,6 @@ export function CalendarPage() {
     nextButton.addEventListener("click", () => {
         changePeriod(1);
     });
-
-
-
-    const createEventButton = document.createElement("button");
-    createEventButton.textContent = "Lav Begivenhed";
-    createEventButton.addEventListener("click", ()=>{
-        openDialog((close) => {
-            return EventForm();
-        });
-        
-    });
-
-    const deleteEventButton = document.createElement("button");
-    deleteEventButton.textContent = "Slet Begivenhed";
-    deleteEventButton.addEventListener("click", ()=>{
-        openDialog((close) =>{
-
-        })
-    })
 
     
     const viewToggleButton = document.createElement("button");

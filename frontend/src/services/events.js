@@ -23,10 +23,10 @@ export function createEvent(data) {
 } 
 
 
-export function updateEvent(data) {
-    return sendJSON("PUT",`/apit/events/${id}`, data);
+export function updateEvent(id,data) {
+    return sendJSON("PUT",`/api/events/${id}`, data);
 } 
 
-export function deleteEvent(data){
+export function deleteEvent(id){
     return sendJSON("DELETE",`/api/events/${id}`);
 }
