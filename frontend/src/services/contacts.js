@@ -4,7 +4,7 @@ import {getJSON, sendJSON, uploadFile} from "./http.js";
 
 
 export function getContacts(){
-    return getJSON("/api/contact-book")
+    return getJSON("/api/contact-book");
 }
 
 export function createContact(contact){
@@ -25,4 +25,12 @@ export function uploadPhoto(contactId, file){
 
 export function removePhoto(contactId){
     return sendJSON("DELETE", `/api/contact-book/${contactId}/photo`);
+}
+
+export function addDate(contactId, label, date){
+    return sendJSON("POST", `/api/contact-book/${contactId}/dates`,{label, date});
+}
+
+export function removeDate(contactId, dateId){
+    return sendJSON("DELETE", `/api/contact-book/${contactId}/dates/${dateId}`);
 }
