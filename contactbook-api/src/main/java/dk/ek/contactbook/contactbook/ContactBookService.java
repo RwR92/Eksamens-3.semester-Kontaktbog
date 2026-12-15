@@ -24,14 +24,14 @@ class ContactBookService {
         this.tagApi = tagApi;
     }
 
-    void create(ContactRequest request){
+    ContactResponse create(ContactRequest request){
         // Mangler refactoring; burde måske kalde dto-metode
         Contact contact = Contact.create(
                 request.name(),
                 request.email(),
                 request.phoneNumber(),
                 request.address());
-        contactRepository.save(contact);
+        return toResponse(contactRepository.save(contact));
     }
 
     void edit(ContactRequest request, Long id){
@@ -79,6 +79,22 @@ class ContactBookService {
     ContactResponse removeTag(Long contactId, Long tagId){
         Contact contact = findContact(contactId);
         contact.removeTag(tagId);
+        return toResponse(contact);
+    }
+
+    ContactResponse addDate(Long contactId, AddContactDateRequest request){
+        Contact contact = findContact(contactId);
+        contact.addDate(request.label(), request.date());
+
+        contact = contactRepository.save(contact);
+        contactRepository.flush();
+
+        return toResponse(contact);
+    }
+
+    ContactResponse removeDate(Long contactId, Long dateId){
+        Contact contact = findContact(contactId);
+        contact.removeDate(dateId);
         return toResponse(contact);
     }
 
@@ -131,6 +147,15 @@ class ContactBookService {
         return photoStorage.load(contact.getPhotoFileName());
     }
 
+    ContactResponse removePhoto(Long contactId) {
+        Contact contact = findContact(contactId);
+        if (contact.getPhotoFileName() != null) {
+            photoStorage.delete(contact.getPhotoFileName());
+            contact.changePhoto(null);
+        }
+        return toResponse(contact);
+    }
+
     // refactor: Burde måske laves en mapperklasse, evt. også handling af andre dele, se Osmans "toResponse"
     private ContactResponse toResponse(Contact contact){
         //return new ContactResponse(contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(), contact.getAddress(), contact.getTags())
@@ -156,8 +181,12 @@ class ContactBookService {
                 ? null
                 : "/api/contact-book/" + contact.getId() + "/photo?v=" + contact.getPhotoFileName();
 
+        List<ContactDateResponse> dates = new ArrayList<>();
+        for(ContactDate date : contact.getDates()){
+            dates.add(new ContactDateResponse(date.getId(), date.getLabel(), date.getDate()));
+        }
         return new ContactResponse(
                 contact.getId(), contact.getName(), contact.getEmail(), contact.getPhoneNumber(),
-                contact.getAddress(), contactTagResponseList, photoUrl);
+                contact.getAddress(), contactTagResponseList, photoUrl, dates);
     }
 }

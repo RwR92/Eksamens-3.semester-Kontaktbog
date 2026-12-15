@@ -63,9 +63,11 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
             const submitEditBtn = document.createElement("button");
             submitEditBtn.type = "submit";
             submitEditBtn.textContent = "Bekræft";
+            submitEditBtn.className = "confirm-button";
             submitEditBtn.hidden = true;
             const editBtn = document.createElement("button");
             editBtn.textContent = "Redigér";
+            editBtn.className = "edit-button";
             editBtn.addEventListener("click", async (event ) => {
                 event.preventDefault();
                 itemName.disabled = false;
@@ -73,7 +75,6 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
                 submitEditBtn.hidden = false;
                 tagForm.addEventListener("submit", async (event ) =>{
                     event.preventDefault();
-                    console.log("Hej"+itemName.value.trim());
                     try{
                         await onEdit(tag.id, itemName.value.trim())
                     } catch (e){
@@ -83,6 +84,7 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
             })
             const deleteBtn = document.createElement("button");
             deleteBtn.textContent = "Slet";
+            deleteBtn.className = "danger-button"
             deleteBtn.addEventListener("click", async (event) => {
                 event.preventDefault();
                 try{
@@ -93,8 +95,11 @@ export function createTagManager({ tags, onCreate, onClose, onDelete, onEdit }) 
             })
 
             const item = document.createElement("li");
+            item.classList = "tag-item";
             const tagForm = document.createElement("form");
+            tagForm.classList = "tag-form";
             const itemName = document.createElement("input");
+            itemName.classList = "tag-name";
             itemName.value = tag.name;
             itemName.disabled = true;
             tagForm.append(itemName, submitEditBtn, editBtn, deleteBtn);

@@ -29,7 +29,7 @@ export function sendForm(url, formData){
     return request("POST", url, {form: formData});
 }
 
-async function request(method, url, {json, form} = {}){
+async function request(method, url, {json, form, upload} = {}){
     const options = {
         method,
         headers: { Accept: "application/json"}
@@ -42,6 +42,10 @@ async function request(method, url, {json, form} = {}){
 
     if(form !== undefined){
         options.body = new URLSearchParams(form);
+    }
+
+    if(upload !== undefined){
+        options.body = upload;
     }
 
     if(method !== "GET"){
@@ -109,4 +113,11 @@ function errorMessage(status, data){
     }
 
     return `The request failed (HTTP ${status}).`;
+}
+
+// Sender en fil som multipart/form-data. "file" matcher @RequestParam("file") i controller
+export function uploadFile(url, file){
+    const formData = new FormData();
+    formData.append("file", file);
+    return request("POST", url, {upload: formData});
 }

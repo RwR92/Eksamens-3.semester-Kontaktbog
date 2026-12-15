@@ -322,7 +322,20 @@ export function CalendarPage() {
 
         const element = document.createElement("div");
         element.classList.add("calendar-week-event");
-        element.textContent = event.title;
+
+        // Titel på begivenhed i visningen
+        const title = document.createElement("strong");
+        title.classList.add("calendar-week-event__title");
+        title.textContent = event.title;
+
+        // Viser start og slut for begivenheden
+        const time = document.createElement("span");
+        time.classList.add("calendar-week-event__time");
+        time.textContent = `${formatTimeOnDay(start, date)}–${formatTimeOnDay(end, date)}`;
+
+        element.title = `${event.title}\n${time.textContent}`;
+        element.append(title, time);
+
         element.style.gridColumn = String(day + 2);
         element.style.gridRow = `${startHour + 2} / ${endHour + 2}`;
         
@@ -416,3 +429,12 @@ function toDateParam(date) {
     return `${year}-${month}-${day}`;
 }
 
+function formatTimeOnDay(time, date) {
+    const clock = `${String(time.getHours()).padStart(2, "0")}:${String(time.getMinutes()).padStart(2, "0")}`;
+
+    const sameDay = time.getFullYear() === date.getFullYear()
+        && time.getMonth() === date.getMonth()
+        && time.getDate() === date.getDate();
+
+    return sameDay ? clock : `${time.getDate()}/${time.getMonth() + 1} ${clock}`;
+}
