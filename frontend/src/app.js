@@ -8,6 +8,7 @@ function init(){
 
     router
         .on("/", () => render(ContactBookPage))
+        .on("/contact-book/:id", ({ data }) => render(ContactBookPage, { openContactId: Number(data.id) }))
         .on("/contact-book", () => render(ContactBookPage))
         .on("/calendar", () => render(CalendarPage))
         .notFound(() => render(NotFoundPage))
