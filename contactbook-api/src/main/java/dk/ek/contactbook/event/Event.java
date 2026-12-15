@@ -44,39 +44,39 @@ import java.time.LocalDateTime;
     }
     
         
-    public Long getId() {
+    Long getId() {
         return id;
     }
 
-    public String getTitle() {
+     String getTitle() {
         return title;
     }
 
-    public void setTitle(String title) {
+     void setTitle(String title) {
         this.title = title;
     }
 
-    public String getDescription() {
+     String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
+     void setDescription(String description) {
         this.description = description;
     }
 
-    public LocalDateTime getStartTime() {
+     LocalDateTime getStartTime() {
         return startTime;
     }
 
-    public void setStartTime(LocalDateTime startTime) {
+     void setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
     }
 
-    public LocalDateTime getEndTime() {
+     LocalDateTime getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(LocalDateTime endTime) {
+     void setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
     }
 }
