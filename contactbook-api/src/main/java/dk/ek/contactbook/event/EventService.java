@@ -3,6 +3,7 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dk.ek.contactbook.common.exception.InvalidInputException;
 import dk.ek.contactbook.common.exception.NotFoundException;
 
 import java.time.YearMonth;
@@ -41,7 +42,7 @@ class EventService implements EventApi {
             .orElseThrow(() ->
                 new NotFoundException("Begivenhed med ID: " + id + " blev ikke fundet"));
     }
-    
+    @Transactional
     EventResponse updateEvent(Long id, EventRequest request){
         validateRequest(request);
         
@@ -59,14 +60,14 @@ class EventService implements EventApi {
     
     private void validateRequest(EventRequest request){
        if(request.title() == null || request.title().isBlank()) {
-            throw new IllegalArgumentException("Titlen må ikke være tom");
+            throw new InvalidInputException("Titlen må ikke være tom");
         }
         if(request.startTime() == null || request.endTime() == null) {
-            throw new IllegalArgumentException("Start- og sluttidspunkt må ikke være tom");
+            throw new InvalidInputException("Start- og sluttidspunkt må ikke være tom");
         }
         
         if(request.startTime().isAfter(request.endTime())){
-            throw new IllegalArgumentException("sluttidspunkt må ikke forekomme før starttidspunk");
+            throw new InvalidInputException("sluttidspunkt må ikke forekomme før starttidspunk");
         }
 }
     

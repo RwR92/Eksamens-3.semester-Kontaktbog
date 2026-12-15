@@ -9,6 +9,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import dk.ek.contactbook.common.exception.InvalidInputException;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -62,7 +65,7 @@ class EventServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidInputException.class,
                 () -> eventService.createEvent(eventRequest));
 
         verify(eventRepository, never()).save(any(Event.class));
@@ -81,7 +84,7 @@ class EventServiceTest {
                 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidInputException.class,
                 () -> eventService.createEvent(eventRequest));
                 
         verify(eventRepository, never()).save(any(Event.class));
@@ -98,7 +101,7 @@ class EventServiceTest {
                         
                 // Act & Assert
                 assertThrows(
-                        IllegalArgumentException.class,
+                        InvalidInputException.class,
                         () -> eventService.createEvent(eventRequest));
 
 
@@ -118,7 +121,7 @@ class EventServiceTest {
 
                 // Act & Assert
                 assertThrows(
-                        IllegalArgumentException.class,
+                        InvalidInputException.class,
                         () -> eventService.createEvent(eventRequest));
 
 
@@ -137,7 +140,7 @@ class EventServiceTest {
                         
                 // Act & Assert
                 assertThrows(
-                        IllegalArgumentException.class,
+                        InvalidInputException.class,
                         () -> eventService.createEvent(eventRequest));
                 
                         
