@@ -1,12 +1,11 @@
 # Publicering: bygger begge images og pusher dem til GitHub Container Registry (GHCR).
-# Kører kun når der merges til main, eller når den startes manuelt under Actions.
+# Kører kun når der pushes et versionstag.
 
 name: Publish Docker images
 
 on:
   push:
-    branches: ['main']
-  workflow_dispatch:
+    tags: ['v*']
 
 jobs:
   build-and-push-images:
@@ -41,7 +40,7 @@ jobs:
           push: true
           tags: |
             ghcr.io/rwr92/contactbook-api:latest
-            ghcr.io/rwr92/contactbook-api:${{ github.sha }}
+            ghcr.io/rwr92/contactbook-api:${{ github.ref_name }}
           cache-from: type=gha,scope=contactbook-api
           cache-to: type=gha,scope=contactbook-api,mode=max
 
@@ -52,6 +51,6 @@ jobs:
           push: true
           tags: |
             ghcr.io/rwr92/frontend:latest
-            ghcr.io/rwr92/frontend:${{ github.sha }}
+            ghcr.io/rwr92/frontend:${{ github.ref_name }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
