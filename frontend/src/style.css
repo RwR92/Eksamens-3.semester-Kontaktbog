@@ -472,3 +472,55 @@ button:hover {
     padding: 0.5rem 0;
     background: var(--surface); /* samme baggrund som dialogen */
 }
+
+.day-events {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.day-events > li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    background: var(--bg);
+}
+
+.day-event-details {
+    flex: 1 1 100%;
+    min-width: 0px;
+    overflow-wrap: anywhere;
+}
+
+.day-event-details strong {
+    display: block;
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+}
+
+.day-event-time {
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+.day-event-description {
+    color: var(--text-muted);
+    margin: 0.5rem 0;
+    white-space: pre-wrap;
+}
+
+.day-events button {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.day-dialog > button {
+    margin-right: 0.5rem;
+}

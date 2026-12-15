@@ -1,6 +1,13 @@
-import {getEventsForMonth, getEventsForWeek} from "../services/events.js";
+import {
+    getEventsForMonth, 
+    getEventsForWeek, 
+    getEventsForDay,
+    createEvent,
+    updateEvent,
+    deleteEvent} from "../services/events.js";
 import {showToast} from "../components/Toast.js";
 import {openDialog} from "../components/Dialog.js";
+import {EventForm} from "../components/EventForm.js"
 
 function getWeekNumber(date) {
     // Lav en UTC kopi af datoen (år, måned, dato)
@@ -96,8 +103,7 @@ export function CalendarPage() {
 
         let events;
         try {
-            const monthEvents = await getEventsForMonth(selectedDate.getFullYear(), selectedDate.getMonth() + 1);
-            events = eventsOnDay(monthEvents, date);
+            events = await getEventsForDay(toDateParam(date));
         } catch (e) {
             showToast(`Kunne ikke hente begivenheder. ${e.message} (HTTP ${e.status})`, "error");
             return;
@@ -120,17 +126,111 @@ export function CalendarPage() {
                 list.textContent = "Ingen begivenheder";
             } else {
                 list = document.createElement("ul");
+                list.className = "day-events";
+
                 for (const event of events) {
                     const item = document.createElement("li");
-                    item.textContent = `${formatTime(event.startTime)}–${formatTime(event.endTime)} ${event.title}`;
+                    
+                    const  details = document.createElement("div");
+                    details.className = "day-event-details";
+
+                    const title = document.createElement("strong");
+                    title.textContent = event.title;
+
+                    const time = document.createElement("span");
+                    time.className = "day-event-time";
+                    time.textContent = 
+                        `${formatTime(event.startTime)}-${formatTime(event.endTime)}`;
+
+                    const description = document.createElement("p");
+                    description.className = "day-event-description";
+                    description.textContent = event.description || "Ingen Beskrivelse"
+
+                    details.append(title, time, description);
+
+                    const editButton = document.createElement("button");
+                    editButton.textContent = "Rediger";
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.textContent = "Slet";
+
+                    editButton.addEventListener("click", () => {
+                        close();
+
+                        openDialog((closeForm) =>{
+                            return EventForm({
+                                event,
+                                onSubmit: async (data) =>{
+                                    await updateEvent(event.id, data);
+                                    closeForm();
+                                    renderCalendar();
+                                    showDay(day);
+                                },
+                                onCancel: () => {
+                                    closeForm();
+                                    showDay(day);
+                                }
+                            });
+                        });
+                    });
+
+                    deleteButton.addEventListener("click", async () => {
+                        if(!confirm(`vil du slette ${event.title}?`)){
+                            return;
+                        }
+
+                        try {
+                            await deleteEvent(event.id);
+                            close();
+                            renderCalendar();
+                            showDay(day);
+                        } catch (e) {
+                            showToast(`Kunne ikke slettes. ${e.message}`, "error");
+                        }
+                    });
+
+                    item.append(details, editButton, deleteButton);
                     list.append(item);
                 }
             }
+
+            const createEventButton = document.createElement("button");
+            createEventButton.textContent = "Opret"
+
+
+            createEventButton.addEventListener("click", ()=>{
+                close();
+
+            openDialog((closeForm)=> {
+                return EventForm({
+                    date,
+                    onSubmit: async (data) => {
+                        await createEvent(data);
+                        closeForm();
+                        renderCalendar();
+                        showDay(day);
+                    },
+
+                    onCancel: () => {
+                        closeForm();
+                        showDay(day);
+                    }
+
+                });
+            });
+        });
+
+
             const closeButton = document.createElement("button");
             closeButton.textContent = "Luk";
             closeButton.addEventListener("click", close);
 
-            content.append(heading, list, closeButton);
+            content.append(
+                heading, 
+                list, 
+                closeButton,
+                createEventButton
+            );
 
             return content;
         });
@@ -202,6 +302,7 @@ export function CalendarPage() {
                 slot.style.gridRow = String(hour + 2);
                 calendarGrid.appendChild(slot);
             }
+            
         }
         let events;
         try {
@@ -210,7 +311,7 @@ export function CalendarPage() {
             showToast(`Kunne ikke hente begivenheder. ${e.message} (HTTP ${e.status})`, "error");
             return;
         }
-
+        
         for(let day = 0; day < 7; day++){
             const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + day);
             for(const event of eventsOnDay(events, date)){
@@ -218,6 +319,7 @@ export function CalendarPage() {
             }
         }
     }
+
 
     function placeEvent(event, date, day){
         const start = new Date(event.startTime);
@@ -250,7 +352,7 @@ export function CalendarPage() {
 
         element.style.gridColumn = String(day + 2);
         element.style.gridRow = `${startHour + 2} / ${endHour + 2}`;
-
+        
         calendarGrid.appendChild(element);
     }
 
@@ -284,6 +386,7 @@ export function CalendarPage() {
         changePeriod(1);
     });
 
+    
     const viewToggleButton = document.createElement("button");
     viewToggleButton.textContent = "Skift visning";
     viewToggleButton.addEventListener("click", () => {
