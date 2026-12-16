@@ -3,6 +3,7 @@ import {
     getEventsForMonth, 
     getEventsForWeek, 
     getEventsForDay,
+    getEventsById,
     createEvent,
     updateEvent,
     deleteEvent} from "../services/events.js";
@@ -152,18 +153,42 @@ export function CalendarPage() {
 
                     details.append(title, time, description);
 
+                    const names = contactNames(contacts, event.contactIds);
+                    if (names.length > 0) {
+                        const participants = document.createElement("p");
+                        participants.className = "day-event-description";
+                        participants.textContent = `Deltagere: ${names.join(", ")}`;
+                        details.append(participants);
+                    }
+
                     const editButton = document.createElement("button");
                     editButton.textContent = "Rediger";
 
                     const deleteButton = document.createElement("button");
                     deleteButton.textContent = "Slet";
 
-                    editButton.addEventListener("click", () => {
+                    /*editButton.addEventListener("click", () => {
                         close();
 
                         openDialog((closeForm) =>{
                             return EventForm({
-                                event,
+                                event,*/
+                    editButton.addEventListener("click", async () => {
+                        // Dagens liste har ikke deltagerne med, så vi henter hele begivenheden
+                        let fullEvent;
+                        try {
+                            fullEvent = await getEventsById(event.id);
+                        } catch (e) {
+                            showToast(`Kunne ikke hente begivenheden. ${e.message}`, "error");
+                            return;
+                        }
+
+                        close();
+
+                        openDialog((closeForm) =>{
+                            return EventForm({
+                                event: fullEvent,
+                                contacts,
                                 onSubmit: async (data) =>{
                                     await updateEvent(event.id, data);
                                     closeForm();
@@ -208,6 +233,7 @@ export function CalendarPage() {
             openDialog((closeForm)=> {
                 return EventForm({
                     date,
+                    contacts,
                     onSubmit: async (data) => {
                         await createEvent(data);
                         closeForm();
@@ -361,6 +387,14 @@ export function CalendarPage() {
 
         element.title = `${event.title}\n${time.textContent}`;
         element.append(title, time);
+
+        const names = contactNames(contacts, event.contactIds);
+        if (names.length > 0) {
+            const participants = document.createElement("span");
+            participants.classList.add("calendar-week-event__time");
+            participants.textContent = names.join(", ");
+            element.append(participants);
+        }
 
         element.style.gridColumn = String(day + 2);
         element.style.gridRow = `${startHour + 2} / ${endHour + 2}`;
@@ -521,4 +555,12 @@ function formatTimeOnDay(time, date) {
         && time.getDate() === date.getDate();
 
     return sameDay ? clock : `${time.getDate()}/${time.getMonth() + 1} ${clock}`;
+}
+
+// Slår deltagernes navne op i kontaktlisten, som siden allerede har hentet.
+// Kontakterne kommer sorteret fra backenden, så navnene bliver også sorteret.
+function contactNames(contacts, contactIds) {
+    return contacts
+        .filter(contact => contactIds.includes(contact.id))
+        .map(contact => contact.name);
 }

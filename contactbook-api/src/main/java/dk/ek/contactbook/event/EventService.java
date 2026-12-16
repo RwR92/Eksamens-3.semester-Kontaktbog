@@ -145,6 +145,9 @@ class EventService implements EventApi {
                 event.getId(),
                 event.getTitle(),
                 event.getDescription(),
+                event.getContacts().stream()
+                        .map(EventContact::getContactId)
+                        .toList(),
                 event.getStartTime(),
                 event.getEndTime()
             );

@@ -210,8 +210,7 @@ class EventServiceTest {
                         periodEnd,  periodStart);
                 
         }
-        
-    //Update
+
     @Test
     void updateEvent_withoutContactIds_keepsContacts(){
         // arrange
@@ -220,12 +219,18 @@ class EventServiceTest {
                 "Hos Peter",
                 LocalDateTime.of(2026, 12, 15, 18, 0),
                 LocalDateTime.of(2026, 12, 15, 23, 0));
+        //Sørger for at begivenheden allerede har Anna som deltager 1 i listen før den opdateres
         event.replaceContacts(List.of(1L));
 
+        // Når servicen henter begivenhed 5, får den vores event, som om den kom fra databasen
         when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
+        // Når 'findContacts' bliver brugt så skal kontaktbogen svare at kontakt 1 er Anna
         when(contactBookApi.findContacts(any()))
                 .thenReturn(Map.of(1L, new ContactInfo(1L, "Anna", null)));
 
+
+        // Ny titel, og contactIds er null: frontenden har ikke sendt noget om deltagere
+        // (null betyder "rør dem ikke", hvorimod en tom liste ville betyde "fjern alle")
         EventRequest request = new EventRequest(
                 "Julefrokost 2026",
                 "Hos Peter",
@@ -237,6 +242,7 @@ class EventServiceTest {
         EventResponse result = eventService.updateEvent(5L, request);
 
         // assert
+        // Titlen vil være opdateret, men Anna er stadig deltager til begivenheden
         assertEquals("Julefrokost 2026", result.title());
         assertEquals(1, result.contacts().size());
         assertEquals("Anna", result.contacts().get(0).name());
@@ -248,14 +254,18 @@ class EventServiceTest {
         when(contactBookApi.findContacts(any())).thenReturn(Map.of(
                 1L, new ContactInfo(1L, "Bo", null),
                 2L, new ContactInfo(2L, "Anna", null)));
-        // save returnerer bare den event, den får, ligesom databasen ville
+        // Når 'save' bliver kaldt vil den returnere bare det event, den får, ligesom databasen ville
+        // Deltagerne som bliver lavet af 'createEvent' kommer med i svaret
         when(eventRepository.save(any(Event.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // act
+        // Bo (1) sendes før Anna (2), så vi kan se, at rækkefølgen ændres
         EventResponse result = eventService.createEvent(requestWithContacts(List.of(1L, 2L)));
 
         // assert
+        // Tjekker om navnene på begivenheden er sorteret alfabetisk
+        // (toResponse i EventService.java har en Comparator som sammenligner navne)
         assertEquals(2, result.contacts().size());
         assertEquals("Anna", result.contacts().get(0).name());
         assertEquals("Bo", result.contacts().get(1).name());
@@ -264,6 +274,7 @@ class EventServiceTest {
     @Test
     void createEvent_withUnknownContact_throwsNotFound() {
         // arrange: kontaktbogen kender ikke kontakt 999
+        // Kontaktbogen kender ingen kontakter, så kontakt 999 findes ikke
         when(contactBookApi.findContacts(any())).thenReturn(Map.of());
 
         // act & assert
@@ -276,7 +287,7 @@ class EventServiceTest {
 
     @Test
     void getEventById_withDeletedContact_skipsIt() {
-        // arrange: begivenheden har kontakt 1 og 2, men kontakt 2 er slettet
+        // Begivenheden har stadig kontakt 1 og 2 gemt som deltagere
         Event event = new Event(
                 "Julefrokost",
                 "Hos Peter",
@@ -285,6 +296,8 @@ class EventServiceTest {
         event.replaceContacts(List.of(1L, 2L));
 
         when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
+        // Kontaktbogen svarer kun med kontakt 1. Det er sådan en slettet kontakt
+        // ser ud for EventService: id'et findes på begivenheden, men ikke i kontaktbogen
         when(contactBookApi.findContacts(any()))
                 .thenReturn(Map.of(1L, new ContactInfo(1L, "Anna", null)));
 
@@ -292,6 +305,7 @@ class EventServiceTest {
         EventResponse result = eventService.getEventById(5L);
 
         // assert
+        // Kontakt 2 springes over i stedet for at give en fejl, så kun Anna er med
         assertEquals(1, result.contacts().size());
         assertEquals("Anna", result.contacts().get(0).name());
     }
