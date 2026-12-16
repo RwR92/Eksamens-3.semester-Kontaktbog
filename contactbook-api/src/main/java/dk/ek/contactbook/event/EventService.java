@@ -1,26 +1,35 @@
 package dk.ek.contactbook.event;
 import java.time.LocalDateTime;
+
+import dk.ek.contactbook.common.exception.InvalidInputException;
+import dk.ek.contactbook.contactbook.ContactBookApi;
+import dk.ek.contactbook.contactbook.ContactInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import dk.ek.contactbook.common.exception.InvalidInputException;
 import dk.ek.contactbook.common.exception.NotFoundException;
 
 import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.Map;
 
 
 @Service
+@Transactional
 class EventService implements EventApi {
 
     
     private final EventRepository eventRepository;
+    private final ContactBookApi contactBookApi;
     
-    EventService(EventRepository eventRepository) {
+    EventService(EventRepository eventRepository, ContactBookApi contactBookApi) {
         this.eventRepository = eventRepository;
+        this.contactBookApi = contactBookApi;
     }
     
     EventResponse createEvent(EventRequest request) {
@@ -31,6 +40,7 @@ class EventService implements EventApi {
                 request.description(),
                 request.startTime(),
                 request.endTime());
+        event.replaceContacts(validContactIds(request.contactIds()));
         Event savedEvent = eventRepository.save(event);
         
         return toResponse(savedEvent);
@@ -42,7 +52,7 @@ class EventService implements EventApi {
             .orElseThrow(() ->
                 new NotFoundException("Begivenhed med ID: " + id + " blev ikke fundet"));
     }
-    @Transactional
+
     EventResponse updateEvent(Long id, EventRequest request){
         validateRequest(request);
         
@@ -53,7 +63,12 @@ class EventService implements EventApi {
             request.description(),
             request.startTime(),
             request.endTime());
-            
+
+        // null = frontenden har ikke sendt deltagere, så de bevares uændret
+        if (request.contactIds() != null) {
+            event.replaceContacts(validContactIds(request.contactIds()));
+        }
+
         return toResponse(event);
     }
     
@@ -69,15 +84,45 @@ class EventService implements EventApi {
         if(request.startTime().isAfter(request.endTime())){
             throw new InvalidInputException("sluttidspunkt må ikke forekomme før starttidspunk");
         }
-}
+    }
+
+    private List<Long> validContactIds(List<Long> contactIds) {
+        if (contactIds == null) {
+            return List.of();
+        }
+        Map<Long, ContactInfo> found = contactBookApi.findContacts(contactIds);
+        for (Long contactId : contactIds) {
+            if (!found.containsKey(contactId)) {
+                throw new NotFoundException("Kontakt med ID: " + contactId + " blev ikke fundet");
+            }
+        }
+        return contactIds;
+    }
     
-    private EventResponse toResponse(Event Event){
-    return new EventResponse(
-                Event.getId(),
-                Event.getTitle(),
-                Event.getDescription(),
-                Event.getStartTime(),
-                Event.getEndTime());    
+    private EventResponse toResponse(Event event){
+
+        List<Long> contactIds = event.getContacts().stream()
+                .map(EventContact::getContactId)
+                .toList();         //Samler id'erne for kontakter
+        Map<Long, ContactInfo> found = contactBookApi.findContacts(contactIds);
+
+        List<EventContactResponse> contacts = new ArrayList<>();
+        for (Long contactId : contactIds) {
+            ContactInfo contact = found.get(contactId);
+            // En slettet kontakt springes over
+            if (contact != null) {
+                contacts.add(new EventContactResponse(contact.id(), contact.name(), contact.photoUrl()));
+            }
+        }
+        contacts.sort(Comparator.comparing(EventContactResponse::name));
+
+        return new EventResponse(
+            event.getId(),
+            event.getTitle(),
+            event.getDescription(),
+            event.getStartTime(),
+            event.getEndTime(),
+            contacts);
     }
     
     EventResponse getEventById(Long id) {
@@ -105,7 +150,6 @@ class EventService implements EventApi {
             );
         }
         
-        @Transactional
         void deleteEvent(Long id){
             Event event = findEvent(id);
             eventRepository.delete(event);
