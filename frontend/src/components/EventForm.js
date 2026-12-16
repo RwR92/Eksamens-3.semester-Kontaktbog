@@ -1,3 +1,5 @@
+import { createContactSelect } from "./ContactSelect.js";
+
 const FIELDS = [
     {name: "title", label: "Titel", type: "text", required: true},
     {name: "description", label: "Beskrivelse", type: "text"},
@@ -9,6 +11,7 @@ const FIELDS = [
 export function EventForm({
     event = null,
     date = null,
+    contacts = [],
     onSubmit,
     onCancel
 }) {
@@ -23,21 +26,40 @@ export function EventForm({
 
         const fieldset = document.createElement("fieldset");
 
-        for(const field of FIELDS){
+        for(const field of FIELDS) {
             let value = event?.[field.name];
 
-            if(isNew && date){
-                if(field.name === "startTime"){
+            if (isNew && date) {
+                if (field.name === "startTime") {
                     value = `${toDateParam(date)}T09:00`;
 
                 }
-                if(field.name === "endTime"){
+                if (field.name === "endTime") {
                     value = `${toDateParam(date)}T10:00`;
                 }
             }
 
             fieldset.append(createField(field, value));
         }
+
+            // Id på de valgte deltagere. Ved redigering starter vi med dem, begivenheden har.
+            let contactIds = event?.contacts?.map(contact => contact.id) ?? [];
+
+            // En <div> og ikke en <label>, da en label ville sende klik videre til første checkbox
+            const participants = document.createElement("div");
+            participants.className = "event-contacts";
+
+            const participantsLabel = document.createElement("span");
+            participantsLabel.textContent = "Deltagere";
+
+            participants.append(participantsLabel, createContactSelect({
+                contacts,
+                selectedIds: contactIds,
+                onChange: (ids) => {
+                    contactIds = ids;
+                }
+            }));
+            fieldset.append(participants);
 
         const error = document.createElement("p");
         error.className = "form-error";
@@ -63,6 +85,7 @@ export function EventForm({
                 data[field.name] = 
                     form.elements[field.name].value.trim();
             }
+            data.contactIds = contactIds;
 
             saveButton.disabled = true;
             error.hidden = true;
