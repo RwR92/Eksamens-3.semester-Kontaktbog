@@ -311,6 +311,32 @@ nav a[aria-current="page"] {
     opacity: 0.85;
 }
 
+/* En kontaktdato (fx "Anna: Fødselsdag") i måneds- og ugevisningen */
+.calendar-contact-date {
+    margin-top: 0.25rem;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 400;            /* overskrift og "i dag" er fede – labelen skal ikke være det */
+    text-align: left;            /* ugedagens overskrift er centreret */
+    color: var(--text);
+    border-left: 3px solid var(--success);
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.calendar-contact-date:hover {
+    background: var(--surface);
+}
+
+/* Lange labels må ikke gøre kolonnerne bredere */
+.calendar-day,
+.calendar-weekday {
+    min-width: 0;
+}
+
 /* Låst formular: felterne ligner almindelig tekst */
 .contact-form fieldset:disabled input {
     border-color: transparent;

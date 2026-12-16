@@ -10,7 +10,7 @@ import { createTagSelect } from "../components/TagSelect.js";
 import { createContactTags } from "../components/ContactTags.js";
 import { createAvatar } from "../components/Avatar.js";
 
-export function ContactBookPage(){
+export function ContactBookPage({ openContactId = null } = {}){
     setTitle("Kontakter")
     const element = document.createElement("section");
     element.textContent = "Loading...";
@@ -68,6 +68,15 @@ export function ContactBookPage(){
 
         element.replaceChildren(heading, addButton, addTagButton, toolbar, list);
         renderList();
+
+        // NY: åbn kontakten, hvis siden blev åbnet fra kalenderen (/contact-book/:id)
+        if (openContactId !== null) {
+            const contact = allContacts.find((c) => c.id === openContactId);
+            openContactId = null;
+            if (contact) {
+                showContact(contact);
+            }
+        }
     }
 
     function renderList(){
