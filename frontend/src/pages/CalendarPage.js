@@ -1,3 +1,4 @@
+import {router} from "../router.js";
 import {
     getEventsForMonth, 
     getEventsForWeek, 
@@ -8,6 +9,7 @@ import {
 import {showToast} from "../components/Toast.js";
 import {openDialog} from "../components/Dialog.js";
 import {EventForm} from "../components/EventForm.js"
+import { getContacts } from "../services/contacts.js"
 
 function getWeekNumber(date) {
     // Lav en UTC kopi af datoen (år, måned, dato)
@@ -39,6 +41,7 @@ export function CalendarPage() {
     );
 
     let viewMode = "month"; // Start i månedsvisning
+    let contacts = [];
     let weekStart; // mandagen i den viste uge sættes ved skift til uge.
     const weekDays = [
         "Man",
@@ -120,6 +123,7 @@ export function CalendarPage() {
                 year: "numeric"
             });
 
+            const contactDateSection = createContactDatesSection(contactDatesOnDay(contacts, date));
             let list;
             if (events.length === 0) {
                 list = document.createElement("p");
@@ -226,7 +230,8 @@ export function CalendarPage() {
             closeButton.addEventListener("click", close);
 
             content.append(
-                heading, 
+                heading,
+                contactDateSection,
                 list, 
                 closeButton,
                 createEventButton
@@ -254,6 +259,10 @@ export function CalendarPage() {
             element.classList.add("calendar-day");
             element.textContent = day;
 
+            const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day);
+            for(const contactDate of contactDatesOnDay(contacts,date)){
+                element.append(createContactDateLabel(contactDate));
+            }
             if (isToday(day)) {
                 element.classList.add("calendar-today");
             }
@@ -284,6 +293,9 @@ export function CalendarPage() {
             element.classList.add("calendar-weekday");
             element.textContent = `${weekDays[i]} ${date.getDate()}/${date.getMonth() + 1}`;
 
+            for(const contactDate of contactDatesOnDay(contacts,date)){
+                element.append(createContactDateLabel(contactDate));
+            }
             calendarGrid.appendChild(element);
         }
 
@@ -404,7 +416,16 @@ export function CalendarPage() {
 
     const periodLabel = document.createElement("h2");
 
-    renderCalendar();
+    loadContacts();
+
+    async function loadContacts(){
+        try{
+            contacts = await getContacts();
+        } catch (e){
+            showToast(`Kunne ikke hente kontakter. ${e.message}`, "error");
+        }
+        renderCalendar();
+    }
 
     container.append(
         calendarHeader,
@@ -428,6 +449,55 @@ function eventsOnDay(events, date) {
 
     return events.filter((event) =>
         new Date(event.startTime) < dayEnd && new Date(event.endTime) > dayStart);
+}
+
+function contactDatesOnDay(contacts, date){
+    const monthDay = toDateParam(date).slice(5);
+    const result = [];
+
+    for(const contact of contacts){
+        for(const contactDate of contact.dates ?? []){
+         if (contactDate.date.slice(5) === monthDay){
+             result.push({
+                 contactId: contact.id,
+                 contactName: contact.name,
+                 label: contactDate.label
+             });
+         }
+        }
+    }
+    return result;
+}
+
+function createContactDateLabel(contactDate){
+    const label = document.createElement("div");
+    label.className = "calendar-contact-date";
+    label.textContent = `${contactDate.contactName}: ${contactDate.label}`;
+    label.title = label.textContent;
+
+    label.addEventListener("click", (event) => {
+        event.stopPropagation();
+        router.navigate(`/contact-book/${contactDate.contactId}`);
+    });
+
+    return label;
+}
+
+// Overskrift + liste med dagens kontaktdatoer. Skjult hvis der ingen er.
+function createContactDatesSection(contactDates){
+    const section = document.createElement("div");
+    section.className = "day-contact-dates";
+    section.hidden = contactDates.length === 0;
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Kontaktdatoer";
+    section.append(heading);
+
+    for (const contactDate of contactDates){
+        section.append(createContactDateLabel(contactDate));
+    }
+
+    return section;
 }
 
 // Laver "2026-12-11T10:00:00" om til "10:00".
