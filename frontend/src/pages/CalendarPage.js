@@ -123,6 +123,7 @@ export function CalendarPage() {
                 year: "numeric"
             });
 
+            const contactDateSection = createContactDatesSection(contactDatesOnDay(contacts, date));
             let list;
             if (events.length === 0) {
                 list = document.createElement("p");
@@ -229,7 +230,8 @@ export function CalendarPage() {
             closeButton.addEventListener("click", close);
 
             content.append(
-                heading, 
+                heading,
+                contactDateSection,
                 list, 
                 closeButton,
                 createEventButton
@@ -257,7 +259,7 @@ export function CalendarPage() {
             element.classList.add("calendar-day");
             element.textContent = day;
 
-            const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+            const date = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day);
             for(const contactDate of contactDatesOnDay(contacts,date)){
                 element.append(createContactDateLabel(contactDate));
             }
@@ -479,6 +481,23 @@ function createContactDateLabel(contactDate){
     });
 
     return label;
+}
+
+// Overskrift + liste med dagens kontaktdatoer. Skjult hvis der ingen er.
+function createContactDatesSection(contactDates){
+    const section = document.createElement("div");
+    section.className = "day-contact-dates";
+    section.hidden = contactDates.length === 0;
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Kontaktdatoer";
+    section.append(heading);
+
+    for (const contactDate of contactDates){
+        section.append(createContactDateLabel(contactDate));
+    }
+
+    return section;
 }
 
 // Laver "2026-12-11T10:00:00" om til "10:00".
