@@ -16,8 +16,8 @@ class Tag {
     @Column(unique = true, nullable = false, length = NAME_MAX_LENGTH)
     private String name;
 
-    @Column(nullable = false)
-    private String colorCode;
+    @OneToOne
+    private ColorCode colorCode;
 
 //    @Column(name = "user_id", nullable = false)
 //    private Long userId;
@@ -25,12 +25,12 @@ class Tag {
     protected Tag() {
     }
 
-    private Tag(String name, String colorCode) {
+    private Tag(String name, ColorCode colorCode) {
         this.name = validName(name);
         this.colorCode = validColorCode(colorCode);
     }
 
-    static Tag create(String name, String colorCode) {
+    static Tag create(String name, ColorCode colorCode) {
         return new Tag(name, colorCode);
     }
 
@@ -49,11 +49,11 @@ class Tag {
         return trimmed;
     }
 
-    private static String validColorCode(String colorCode){
-        if(colorCode == null || colorCode.isBlank()){
+    private static ColorCode validColorCode(ColorCode colorCode){
+        if(colorCode == null || colorCode.getHexCode().isBlank()){
             throw new InvalidInputException("Tag requires a color");
         }   // hexkode har 7 tegn
-        if (colorCode.length() > 7 || !colorCode.startsWith("#")){
+        if (colorCode.getHexCode().length() > 7 || !colorCode.getHexCode().startsWith("#")){
             throw new InvalidInputException("Tag must include valid color code");
         }
         return colorCode;
@@ -65,7 +65,7 @@ class Tag {
         return name;
     }
 
-    String getColorCode(){
+    ColorCode getColorCode(){
         return colorCode;
     }
 }
